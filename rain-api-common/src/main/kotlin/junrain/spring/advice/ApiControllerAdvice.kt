@@ -1,6 +1,6 @@
 package junrain.spring.advice
 
-import ApiResponse
+import junrain.contract.dto.ApiResponse
 import junrain.contract.exception.BusinessException
 import junrain.contract.exception.CommonErrorCode
 import org.slf4j.LoggerFactory

@@ -1,3 +1,5 @@
+package junrain.contract.dto
+
 import junrain.contract.exception.ErrorCode
 
 data class ApiResponse<T>(

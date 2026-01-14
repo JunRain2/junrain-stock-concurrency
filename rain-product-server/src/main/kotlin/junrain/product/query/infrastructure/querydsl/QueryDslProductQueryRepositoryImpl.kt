@@ -1,10 +1,11 @@
 package junrain.product.query.infrastructure.querydsl
 
 
-import junrain.product.query.application.ProductQueryRepository
-import junrain.product.query.application.dto.*
 import com.querydsl.core.BooleanBuilder
 import com.querydsl.jpa.impl.JPAQueryFactory
+import junrain.product.command.domain.QProduct
+import junrain.product.query.application.ProductQueryRepository
+import junrain.product.query.application.dto.*
 import org.springframework.stereotype.Repository
 
 @Repository
@@ -17,7 +18,6 @@ class QueryDslProductQueryRepositoryImpl(
 
     override fun findById(productId: Long): ProductDetailResult? {
         val qProduct = QProduct.product
-        val qMember = QMember.member
 
         return jpaQueryFactory.select(
             QProductDetailResult(
@@ -26,12 +26,8 @@ class QueryDslProductQueryRepositoryImpl(
                 qProduct.code.code,
                 qProduct.price.amount,
                 qProduct.stock,
-                QProductDetailResult_OwnerResponse(
-                    qMember.id,
-                    qMember.name
-                )
             )
-        ).from(qProduct).join(qMember).on(qProduct.ownerId.eq(qMember.id))
+        ).from(qProduct)
             .where(qProduct.id.eq(productId))
             .fetchOne()
     }
@@ -40,7 +36,6 @@ class QueryDslProductQueryRepositoryImpl(
         ownerId: Long?, size: Int, productName: String, sortRequest: ProductSorter
     ): List<ProductPageResult> {
         val qProduct = QProduct.product
-        val qMember = QMember.member
 
         val conditions = BooleanBuilder()
         conditions.and(qProduct.name.startsWithIgnoreCase(productName))
@@ -63,12 +58,9 @@ class QueryDslProductQueryRepositoryImpl(
                 qProduct.id,
                 qProduct.name,
                 qProduct.price,
-                QProductPageResult_OwnerResponse(
-                    qMember.id, qMember.name
-                ),
                 qProduct.createdAt
             )
-        ).from(qProduct).join(qMember).on(qProduct.ownerId.eq(qMember.id))
+        ).from(qProduct)
             .where(conditions)
             .orderBy(*sortOrders.toTypedArray())
             .limit(size.toLong() + HAS_NEXT_CHECK_SIZE)

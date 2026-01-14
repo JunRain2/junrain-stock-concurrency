@@ -1,6 +1,6 @@
 package junrain.product.command.ui
 
-import ApiResponse
+import junrain.contract.dto.ApiResponse
 import jakarta.validation.Valid
 import junrain.product.command.application.ProductOrderService
 import junrain.product.command.application.ProductRegisterService

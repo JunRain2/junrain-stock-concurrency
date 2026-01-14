@@ -1,6 +1,6 @@
 package junrain.order.command.infrastructure.http
 
-import ApiResponse
+import junrain.contract.dto.ApiResponse
 import junrain.common.contract.vo.Money
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam

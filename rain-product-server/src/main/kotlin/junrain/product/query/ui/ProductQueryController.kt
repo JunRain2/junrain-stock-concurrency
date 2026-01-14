@@ -1,6 +1,6 @@
 package junrain.product.query.ui
 
-import ApiResponse
+import junrain.contract.dto.ApiResponse
 import jakarta.validation.Valid
 import junrain.contract.dto.CursorPageResponse
 import junrain.product.query.application.ProductQueryService

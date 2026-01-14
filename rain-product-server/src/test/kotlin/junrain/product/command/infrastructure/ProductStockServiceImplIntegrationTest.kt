@@ -1,11 +1,11 @@
 package junrain.product.command.infrastructure
 
+import eu.rekawek.toxiproxy.model.ToxicDirection
 import junrain.batch.job.StockConsistencyBatchJob
 import junrain.config.RedisTestContainersConfig
-import junrain.common.contract.exception.InfraException
+import junrain.contract.exception.InfraException
 import junrain.product.command.domain.ProductStockService
 import junrain.product.command.domain.StockChange
-import eu.rekawek.toxiproxy.model.ToxicDirection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

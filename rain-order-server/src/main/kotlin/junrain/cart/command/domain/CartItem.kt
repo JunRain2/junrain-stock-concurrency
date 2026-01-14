@@ -1,9 +1,9 @@
 package junrain.cart.command.domain
 
-import junrain.common.contract.entity.BaseEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import junrain.spring.jpa.BaseEntity
 
 @Entity
 @Table(name = "cart_items")

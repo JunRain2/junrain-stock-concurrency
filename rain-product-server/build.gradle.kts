@@ -14,11 +14,15 @@ kotlin {
 dependencies {
     // Common module
     implementation(project(":rain-api-common"))
+    ksp(project(":rain-api-common"))
 
     // Spring Boot
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+
+    // quartz
+    implementation("org.springframework.boot:spring-boot-starter-quartz")
 
     // Kotlin
     implementation("org.jetbrains.kotlin:kotlin-reflect")
@@ -30,11 +34,8 @@ dependencies {
     implementation("org.redisson:redisson-spring-boot-starter:3.52.0")
 
     // QueryDSL
-    implementation("com.querydsl:querydsl-core:5.0.0")
-    implementation("com.querydsl:querydsl-jpa:5.0.0:jakarta")
-    kapt("com.querydsl:querydsl-apt:5.0.0:jakarta")
-    kapt("jakarta.annotation:jakarta.annotation-api")
-    kapt("jakarta.persistence:jakarta.persistence-api")
+    implementation("io.github.openfeign.querydsl:querydsl-jpa:7.1")
+    ksp("io.github.openfeign.querydsl:querydsl-ksp-codegen:7.1")
 
     // Monitoring
     implementation("org.springframework.boot:spring-boot-starter-actuator")
@@ -56,8 +57,12 @@ dependencies {
     testImplementation("org.testcontainers:mysql:1.20.4")
     testImplementation("org.testcontainers:jdbc:1.20.4")
     testImplementation("com.redis:testcontainers-redis:2.2.2")
+
+    // Toxiproxy
+    testImplementation("org.testcontainers:testcontainers-toxiproxy:2.0.2")
 }
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    systemProperty("spring.profiles.active", "test")
 }

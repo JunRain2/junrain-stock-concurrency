@@ -1,16 +1,12 @@
 package junrain.product.infrastructure.jdbc
 
-import junrain.common.contract.vo.Money
-import junrain.member.command.domain.Member
-import junrain.member.command.domain.MemberRepository
-import junrain.member.command.domain.MemberType
+import junrain.contract.vo.Money
 import junrain.product.command.domain.Product
 import junrain.product.command.domain.ProductCode
 import junrain.product.command.infrastructure.mysql.JdbcProductRepository
 import junrain.product.command.infrastructure.mysql.JpaProductRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
@@ -26,24 +22,14 @@ class JdbcBulkInsertProductRepositoryTest {
     @Autowired
     private lateinit var productRepository: JpaProductRepository
 
-    @Autowired
-    private lateinit var memberRepository: MemberRepository
-
     @Value("\${bulk-insert.chunk-size}")
     private var chunkSize: Int = 0
 
-    private lateinit var testMember: Member
-
-    @BeforeEach
-    fun setup() {
-        testMember =
-            memberRepository.save(Member(memberType = MemberType.SELLER, name = "Test Seller"))
-    }
+    private val testOwnerId = 1L
 
     @AfterEach
     fun cleanup() {
         productRepository.deleteAll()
-        memberRepository.deleteAll()
     }
 
     @Test
@@ -255,7 +241,7 @@ class JdbcBulkInsertProductRepositoryTest {
 
     private fun createProduct(name: String, code: String, price: Long, stock: Long = 100): Product {
         return Product(
-            ownerId = testMember.id,
+            ownerId = testOwnerId,
             name = name,
             code = ProductCode(code),
             price = Money.of(price),

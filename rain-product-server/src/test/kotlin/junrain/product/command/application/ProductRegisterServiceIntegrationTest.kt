@@ -1,17 +1,15 @@
 package junrain.product.command.application
 
-import junrain.member.command.domain.Member
-import junrain.member.command.domain.MemberRepository
-import junrain.member.command.domain.MemberType
 import junrain.product.command.application.dto.ProductRegisterDto
+import junrain.product.command.domain.OwnerValidationService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.mock.mockito.MockBean
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.transaction.annotation.Transactional
 
@@ -25,35 +23,23 @@ class ProductRegisterServiceIntegrationTest {
     private lateinit var productRegisterService: ProductRegisterService
 
     @Autowired
-    private lateinit var memberRepository: MemberRepository
-
-    @Autowired
     private lateinit var jdbcTemplate: JdbcTemplate
 
-    private lateinit var seller: Member
+    @MockBean
+    private lateinit var ownerValidationService: OwnerValidationService
 
-    @BeforeEach
-    fun setUp() {
-        // Seller 생성
-        seller = memberRepository.save(
-            Member(
-                memberType = MemberType.SELLER,
-                name = "Test Seller"
-            )
-        )
-    }
+    private val testOwnerId = 1L
 
     @AfterEach
     fun tearDown() {
         jdbcTemplate.execute("DELETE FROM products")
-        jdbcTemplate.execute("DELETE FROM members")
     }
 
     @Test
     fun `모든 상품이 정상적으로 등록되는 경우`() {
         // given
         val command = ProductRegisterDto.Command.BulkRegister(
-            ownerId = seller.id,
+            ownerId = testOwnerId,
             products = listOf(
                 createProduct("CODE001", "상품1", 10000, 100),
                 createProduct("CODE002", "상품2", 20000, 200),
@@ -74,7 +60,7 @@ class ProductRegisterServiceIntegrationTest {
     fun `검증 실패가 발생한 경우 - 순서 보장 확인`() {
         // given
         val command = ProductRegisterDto.Command.BulkRegister(
-            ownerId = seller.id,
+            ownerId = testOwnerId,
             products = listOf(
                 createProduct("CODE001", "상품1", 10000, 100),  // 0: 성공
                 createProduct("CODE002", "", 20000, 200),       // 1: 실패 (이름 없음)
@@ -110,7 +96,7 @@ class ProductRegisterServiceIntegrationTest {
     fun `중복 ProductCode 검증 - 순서 보장 확인`() {
         // given
         val command = ProductRegisterDto.Command.BulkRegister(
-            ownerId = seller.id,
+            ownerId = testOwnerId,
             products = listOf(
                 createProduct("CODE001", "상품1", 10000, 100),  // 0: 실패 (중복)
                 createProduct("CODE002", "상품2", 20000, 200),  // 1: 실패 (중복)
@@ -142,14 +128,14 @@ class ProductRegisterServiceIntegrationTest {
         // given - 먼저 하나 저장
         productRegisterService.registerProducts(
             ProductRegisterDto.Command.BulkRegister(
-                ownerId = seller.id,
+                ownerId = testOwnerId,
                 products = listOf(createProduct("CODE001", "기존상품", 10000, 100))
             )
         )
 
         // when - 같은 코드로 다시 등록 시도
         val command = ProductRegisterDto.Command.BulkRegister(
-            ownerId = seller.id,
+            ownerId = testOwnerId,
             products = listOf(
                 createProduct("CODE002", "상품2", 20000, 200),  // 0: 성공
                 createProduct("CODE001", "중복상품", 30000, 300), // 1: DB 실패
@@ -173,7 +159,7 @@ class ProductRegisterServiceIntegrationTest {
         }
 
         val command = ProductRegisterDto.Command.BulkRegister(
-            ownerId = seller.id,
+            ownerId = testOwnerId,
             products = products
         )
 
@@ -201,7 +187,7 @@ class ProductRegisterServiceIntegrationTest {
         }
 
         val command = ProductRegisterDto.Command.BulkRegister(
-            ownerId = seller.id,
+            ownerId = testOwnerId,
             products = products
         )
 
@@ -224,13 +210,13 @@ class ProductRegisterServiceIntegrationTest {
         // 먼저 하나 저장 (DB 중복 테스트용)
         productRegisterService.registerProducts(
             ProductRegisterDto.Command.BulkRegister(
-                ownerId = seller.id,
+                ownerId = testOwnerId,
                 products = listOf(createProduct("EXISTING", "기존상품", 10000, 100))
             )
         )
 
         val command = ProductRegisterDto.Command.BulkRegister(
-            ownerId = seller.id,
+            ownerId = testOwnerId,
             products = listOf(
                 createProduct("CODE001", "상품1", 10000, 100),      // 0: 실패 (요청 내 중복)
                 createProduct("CODE002", "", 20000, 200),           // 1: 검증 실패 (빈 이름)

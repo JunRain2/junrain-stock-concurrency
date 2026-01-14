@@ -1,11 +1,11 @@
 package junrain.product.command.infrastructure.redis
 
-import junrain.common.contract.exception.InfraException
 import junrain.config.jdbc.ErrorLogRepository
 import junrain.config.jdbc.ErrorLogType
 import junrain.product.command.domain.StockChange
 import junrain.exception.ProductOutOfStockException
 import io.github.oshai.kotlinlogging.KotlinLogging
+import junrain.contract.exception.InfraException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.redisson.api.BatchOptions

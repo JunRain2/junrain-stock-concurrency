@@ -9,12 +9,7 @@ data class ProductDetailResponse(
     val code: String,
     val price: BigDecimal,
     val stock: Long,
-    val owner: OwnerResponse
 ) {
-    data class OwnerResponse(
-        val id: Long,
-        val name: String
-    )
 
     companion object {
         fun from(result: ProductDetailResult): ProductDetailResponse {
@@ -24,10 +19,6 @@ data class ProductDetailResponse(
                 code = result.code,
                 price = result.price,
                 stock = result.stock,
-                owner = OwnerResponse(
-                    id = result.owner.id,
-                    name = result.owner.name
-                )
             )
         }
     }

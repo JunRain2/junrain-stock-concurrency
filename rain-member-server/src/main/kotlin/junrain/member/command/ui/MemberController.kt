@@ -1,6 +1,6 @@
 package junrain.member.command.ui
 
-import ApiResponse
+import junrain.contract.dto.ApiResponse
 import junrain.member.command.application.MemberRoleVerificationService
 import junrain.member.command.application.dto.MemberRoleVerificationDto
 import junrain.member.command.ui.dto.response.MemberRoleVerificationResponse
@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController
 class MemberController(
     private val memberRoleVerificationService: MemberRoleVerificationService
 ) {
-    @GetMapping("/role")
+    @GetMapping("/me/seller")
     fun isMemberSeller(@RequestParam("memberId") memberId: Long): ApiResponse<MemberRoleVerificationResponse> {
         val command = MemberRoleVerificationDto.Command.IsMemberSeller(memberId)
         val result = memberRoleVerificationService.isMemberSeller(command)

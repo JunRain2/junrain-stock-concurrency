@@ -1,6 +1,6 @@
 package junrain.product.query.application
 
-import junrain.common.contract.vo.Money
+import junrain.contract.vo.Money
 import junrain.product.query.application.dto.ProductPageQuery
 import junrain.product.query.application.dto.ProductPageResult
 import junrain.product.query.application.dto.ProductSorter
@@ -107,7 +107,7 @@ class ProductQueryServiceTest {
             size = 10
         )
 
-        val products = createProductPageResults(5, ownerId)
+        val products = createProductPageResults(5)
         whenever(productQueryRepository.findProductPage(anyOrNull(), any(), any(), any()))
             .thenReturn(products)
 
@@ -118,7 +118,6 @@ class ProductQueryServiceTest {
         assertEquals(5, result.data.size)
         assertEquals(5, result.size)
         assertFalse(result.hasNext)
-        assertTrue(result.data.all { it.owner.ownerId == ownerId })
     }
 
     @Test
@@ -344,7 +343,6 @@ class ProductQueryServiceTest {
     // 헬퍼 메서드
     private fun createProductPageResults(
         count: Int,
-        ownerId: Long = 1L,
         startId: Long = 1L,
         startPrice: Int = 1000
     ): List<ProductPageResult> {
@@ -353,10 +351,6 @@ class ProductQueryServiceTest {
                 productId = startId + index,
                 name = "Product${startId + index}",
                 price = Money.of((startPrice + index * 1000).toLong()),
-                owner = ProductPageResult.OwnerResponse(
-                    ownerId = ownerId,
-                    name = "Owner$ownerId"
-                ),
                 createdAt = LocalDateTime.now().minusHours(count - index.toLong())
             )
         }

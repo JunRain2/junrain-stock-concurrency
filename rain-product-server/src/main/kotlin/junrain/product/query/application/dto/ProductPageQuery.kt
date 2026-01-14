@@ -35,7 +35,7 @@ sealed class ProductSorter() {
     ) : ProductSorter() {
         override fun getNextCursor(product: ProductPageResult): Map<String, Any> {
             return mapOf(
-                "lastProductId" to product.productId, "price" to product.price
+                "lastProductId" to product.productId, "price" to product.price.amount
             )
         }
     }

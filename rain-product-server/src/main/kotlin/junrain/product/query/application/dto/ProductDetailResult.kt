@@ -9,10 +9,4 @@ data class ProductDetailResult @QueryProjection constructor(
     val code: String,
     val price: BigDecimal,
     val stock: Long,
-    val owner: OwnerResponse
-) {
-    data class OwnerResponse @QueryProjection constructor(
-        val id: Long,
-        val name: String
-    )
-}
+)

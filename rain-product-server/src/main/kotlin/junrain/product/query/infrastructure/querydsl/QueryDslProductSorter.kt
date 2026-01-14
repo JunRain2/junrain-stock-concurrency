@@ -1,9 +1,9 @@
 package junrain.product.query.infrastructure.querydsl
 
-import junrain.product.command.domain.QProduct
-import junrain.product.query.application.dto.ProductSorter
 import com.querydsl.core.types.OrderSpecifier
 import com.querydsl.core.types.Predicate
+import junrain.product.command.domain.QProduct
+import junrain.product.query.application.dto.ProductSorter
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
