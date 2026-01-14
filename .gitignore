@@ -40,7 +40,19 @@ out/
 .kotlin
 
 ### K6 Tests ###
-/k6-tests/results/
+/rain-product-server/k6-tests/results/
 
 ### macOS ###
 .DS_Store
+
+### Docker ###
+docker-compose.override.yml
+
+### Application Config ###
+**/application-local.yml
+**/application-dev.yml
+**/application-prod.yml
+
+### Logs ###
+*.log
+logs/
