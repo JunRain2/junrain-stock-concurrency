@@ -25,6 +25,8 @@ dependencies {
     compileOnly("org.springframework.boot:spring-boot-starter-validation")
     compileOnly("org.springframework.boot:spring-boot-starter-web")
     compileOnly("org.springframework.boot:spring-boot-starter-data-jpa")
+
+    // 해당 모듈에 Q객체가 생성되는 것이 너무 거슬림
     compileOnly("io.github.openfeign.querydsl:querydsl-jpa:7.1")
     ksp("io.github.openfeign.querydsl:querydsl-ksp-codegen:7.1")
 }

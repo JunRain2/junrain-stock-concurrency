@@ -1,10 +1,9 @@
 -- 기존 데이터 삭제
 TRUNCATE TABLE products;
-TRUNCATE TABLE members;
 
--- 테스트용 판매자 생성
-INSERT INTO members (id, member_type, member_name, created_at, updated_at)
-VALUES (1, 'SELLER', 'TestSeller', NOW(), NOW());
+-- 테스트용 Owner ID 사용 (owner_id: 1)
+-- 참고: Member 검증은 외부 Member API를 통해 수행됩니다.
+-- 테스트 실행 전에 Member 서비스에 owner_id=1이 SELLER로 등록되어 있어야 합니다.
 
 -- 성능 테스트용 상품 데이터
 -- Step 1-3: 정상 처리 테스트 (재고 충분)
