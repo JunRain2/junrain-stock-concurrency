@@ -1,7 +1,7 @@
 package junrain.product.query.application
 
 import junrain.exception.ProductNotFoundException
-import junrain.contract.dto.CursorPageResponse
+import junrain.product.query.dto.CursorPageResponse
 import junrain.product.query.application.dto.ProductDetailResult
 import junrain.product.query.application.dto.ProductPageQuery
 import junrain.product.query.application.dto.ProductPageResult

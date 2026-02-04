@@ -1,6 +1,6 @@
 package junrain.order.command.application.dto
 
-import junrain.common.contract.vo.Money
+import junrain.common.vo.Money
 import junrain.order.command.domain.OrderStatus
 import junrain.order.command.domain.vo.OrderCode
 import junrain.order.command.domain.vo.Orderer

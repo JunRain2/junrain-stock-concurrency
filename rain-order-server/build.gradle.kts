@@ -12,8 +12,11 @@ kotlin {
 }
 
 dependencies {
-    // Common module
+    // 공통 모듈 (ApiResponse 직접 사용)
     implementation(project(":rain-api-common"))
+
+    // Product API 모듈 (다른 서버 호출)
+    implementation(project(":rain-product-server:rain-product-api"))
 
     // Spring Boot
     implementation("org.springframework.boot:spring-boot-starter-web")

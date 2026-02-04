@@ -1,6 +1,6 @@
 package junrain.product.infrastructure.jdbc
 
-import junrain.contract.vo.Money
+import junrain.common.vo.Money
 import junrain.product.command.domain.Product
 import junrain.product.command.domain.ProductCode
 import junrain.product.command.infrastructure.mysql.JdbcProductRepository

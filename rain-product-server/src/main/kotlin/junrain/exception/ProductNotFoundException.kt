@@ -1,6 +1,6 @@
 package junrain.exception
 
-import junrain.contract.exception.BusinessException
+import junrain.common.exception.BusinessException
 
 
 class ProductNotFoundException : BusinessException(ProductErrorCode.PRODUCT_NOT_FOUND) {}

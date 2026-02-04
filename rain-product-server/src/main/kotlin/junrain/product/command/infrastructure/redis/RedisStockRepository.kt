@@ -5,7 +5,7 @@ import junrain.config.jdbc.ErrorLogType
 import junrain.product.command.domain.StockChange
 import junrain.exception.ProductOutOfStockException
 import io.github.oshai.kotlinlogging.KotlinLogging
-import junrain.contract.exception.InfraException
+import junrain.common.exception.InfraException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.redisson.api.BatchOptions

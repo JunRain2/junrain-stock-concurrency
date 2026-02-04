@@ -9,6 +9,9 @@ COPY gradle ./gradle
 # Copy common module
 COPY rain-api-common ./rain-api-common
 
+# Copy member API module
+COPY rain-member-server/rain-member-api ./rain-member-server/rain-member-api
+
 # Copy member server module
 COPY rain-member-server ./rain-member-server
 
@@ -22,14 +25,11 @@ RUN ./gradlew :rain-member-server:build -x test --no-daemon
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-# Create config directory
-RUN mkdir -p /app/config
-
 # Copy built jar from build stage
 COPY --from=build /app/rain-member-server/build/libs/*.jar app.jar
 
 # Expose port
 EXPOSE 8082
 
-# Run application with external config location
-ENTRYPOINT ["java", "-jar", "/app/app.jar", "--spring.config.location=classpath:/application.yml,file:/app/config/application.yml"]
+# Run application
+ENTRYPOINT ["java", "-jar", "app.jar"]

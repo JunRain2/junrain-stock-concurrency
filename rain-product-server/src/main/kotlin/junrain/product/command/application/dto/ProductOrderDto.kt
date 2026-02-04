@@ -1,6 +1,6 @@
 package junrain.product.command.application.dto
 
-import junrain.contract.vo.Money
+import junrain.common.vo.Money
 
 
 class ProductOrderDto {

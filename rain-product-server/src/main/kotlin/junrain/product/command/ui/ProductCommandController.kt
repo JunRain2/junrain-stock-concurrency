@@ -1,6 +1,6 @@
 package junrain.product.command.ui
 
-import junrain.contract.dto.ApiResponse
+import junrain.api.dto.ApiResponse
 import jakarta.validation.Valid
 import junrain.product.command.application.ProductOrderService
 import junrain.product.command.application.ProductRegisterService
@@ -60,7 +60,7 @@ class ProductCommandController(
     @PostMapping("/deduct")
     fun deductStocks(
         @Valid @RequestBody request: UiProductPurchaseDto.Request.BulkPurchase
-    ): ApiResponse<UiProductPurchaseDto.Response.BulkPurchase> {
+    ): ApiResponse<UiProductPurchaseDto.Response.BulkDeduct> {
         val commands = request.items.map {
             AppProductPurchaseDto.Command.Purchase(
                 productId = it.productId,
@@ -68,14 +68,7 @@ class ProductCommandController(
             )
         }
         val results = productOrderService.deductStocks(commands)
-        val response = UiProductPurchaseDto.Response.BulkPurchase(
-            purchasedProducts = results.map {
-                UiProductPurchaseDto.Response.BulkPurchase.PurchasedProduct(
-                    it.productId
-                )
-            },
-            totalCount = results.size
-        )
+        val response = UiProductPurchaseDto.Response.BulkPurchase.fromDeduct(results)
 
         return ApiResponse.ok(response)
     }

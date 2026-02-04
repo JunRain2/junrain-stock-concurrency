@@ -1,32 +1,35 @@
 # Build stage
-FROM gradle:8.5-jdk17 AS build
+FROM gradle:8.5-jdk21 AS build
 WORKDIR /app
 
-# Copy gradle files
-COPY ../build.gradle.kts settings.gradle.kts gradlew ./
-COPY ../gradle ./gradle
+# Copy root gradle files
+COPY build.gradle.kts settings.gradle.kts gradlew ./
+COPY gradle ./gradle
+
+# Copy common module
+COPY rain-api-common ./rain-api-common
+
+# Copy member API module (dependency)
+COPY rain-member-server/rain-member-api ./rain-member-server/rain-member-api
+
+# Copy product server modules
+COPY rain-product-server ./rain-product-server
 
 # Download dependencies first (cached layer)
-RUN ./gradlew dependencies --no-daemon || true
-
-# Copy source code
-COPY ../src ./src
+RUN ./gradlew :rain-product-server:dependencies --no-daemon || true
 
 # Build application
-RUN ./gradlew build -x test --no-daemon
+RUN ./gradlew :rain-product-server:build -x test --no-daemon
 
 # Runtime stage
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-# Create config directory
-RUN mkdir -p /app/config
-
 # Copy built jar from build stage
-COPY --from=build /app/build/libs/*.jar app.jar
+COPY --from=build /app/rain-product-server/build/libs/*.jar app.jar
 
 # Expose port
-EXPOSE 8080
+EXPOSE 8081
 
-# Run application with external config location
-ENTRYPOINT ["java", "-jar", "/app/app.jar", "--spring.config.location=classpath:/application.yml,file:/app/config/application.yml"]
+# Run application
+ENTRYPOINT ["java", "-jar", "app.jar"]

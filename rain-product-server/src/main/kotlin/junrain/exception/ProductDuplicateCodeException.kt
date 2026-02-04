@@ -1,6 +1,6 @@
 package junrain.exception
 
-import junrain.contract.exception.BusinessException
+import junrain.common.exception.BusinessException
 import junrain.product.command.domain.ProductCode
 
 class ProductDuplicateCodeException(val code: ProductCode) :

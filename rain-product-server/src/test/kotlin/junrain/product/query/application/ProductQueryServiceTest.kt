@@ -1,6 +1,6 @@
 package junrain.product.query.application
 
-import junrain.contract.vo.Money
+import junrain.common.vo.Money
 import junrain.product.query.application.dto.ProductPageQuery
 import junrain.product.query.application.dto.ProductPageResult
 import junrain.product.query.application.dto.ProductSorter

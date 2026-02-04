@@ -3,7 +3,7 @@ package junrain.product.command.infrastructure
 import eu.rekawek.toxiproxy.model.ToxicDirection
 import junrain.batch.job.StockConsistencyBatchJob
 import junrain.config.RedisTestContainersConfig
-import junrain.contract.exception.InfraException
+import junrain.common.exception.InfraException
 import junrain.product.command.domain.ProductStockService
 import junrain.product.command.domain.StockChange
 import kotlinx.coroutines.Dispatchers

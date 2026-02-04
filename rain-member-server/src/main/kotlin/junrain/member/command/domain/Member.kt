@@ -1,7 +1,7 @@
 package junrain.member.command.domain
 
 import jakarta.persistence.*
-import junrain.spring.jpa.BaseEntity
+import junrain.config.jpa.BaseEntity
 
 @Entity
 @Table(name = "members")

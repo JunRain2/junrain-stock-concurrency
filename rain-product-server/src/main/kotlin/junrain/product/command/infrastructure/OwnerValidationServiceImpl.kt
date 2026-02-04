@@ -1,14 +1,14 @@
 package junrain.product.command.infrastructure
 
 import junrain.exception.ProductAccessDeniedException
+import api.member.MemberApiContract
 import junrain.product.command.domain.OwnerValidationService
-import junrain.product.command.infrastructure.http.MemberApiClient
 import org.springframework.stereotype.Service
 
 
 @Service
 class OwnerValidationServiceImpl(
-    private val memberApiClient: MemberApiClient
+    private val memberApiClient: MemberApiContract
 ) : OwnerValidationService {
     override fun validateMemberIsSeller(memberId: Long) {
         val response = memberApiClient.isMemberSeller(memberId)

@@ -1,6 +1,6 @@
 package junrain.order.command.domain
 
-import junrain.contract.vo.Money
+import junrain.common.vo.Money
 import junrain.order.command.application.dto.OrderPlacementDto
 
 interface ProductCatalogService {

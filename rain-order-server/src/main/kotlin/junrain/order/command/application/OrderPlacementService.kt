@@ -6,8 +6,8 @@ import junrain.order.command.domain.vo.OrderCode
 import junrain.exception.OrderInvalidException
 import junrain.exception.OrderNotFoudException
 import jakarta.transaction.Transactional
-import junrain.contract.lock.LockRepository
-import junrain.contract.vo.Money
+import junrain.common.lock.LockRepository
+import junrain.common.vo.Money
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 

@@ -12,8 +12,8 @@ kotlin {
 }
 
 dependencies {
-    // Common module
-    implementation(project(":rain-api-common"))
+    // Member API 모듈 (자신의 API 계약)
+    implementation(project(":rain-member-server:rain-member-api"))
 
     // Spring Boot
     implementation("org.springframework.boot:spring-boot-starter-web")

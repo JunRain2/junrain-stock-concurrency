@@ -1,6 +1,6 @@
 package junrain.exception
 
-import junrain.contract.exception.ErrorCode
+import junrain.common.exception.ErrorCode
 import org.springframework.http.HttpStatus
 
 

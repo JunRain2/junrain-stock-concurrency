@@ -1,6 +1,6 @@
 package junrain.member.command.ui
 
-import junrain.contract.dto.ApiResponse
+import junrain.api.dto.ApiResponse
 import junrain.member.command.application.MemberRoleVerificationService
 import junrain.member.command.application.dto.MemberRoleVerificationDto
 import junrain.member.command.ui.dto.response.MemberRoleVerificationResponse

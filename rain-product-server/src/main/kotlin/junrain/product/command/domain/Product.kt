@@ -2,8 +2,8 @@ package junrain.product.command.domain
 
 
 import jakarta.persistence.*
-import junrain.contract.vo.Money
-import junrain.spring.jpa.BaseEntity
+import junrain.common.vo.Money
+import junrain.config.jpa.BaseEntity
 
 @Entity
 @Table(name = "products")

@@ -1,7 +1,7 @@
 package junrain.product.query.application.dto
 
 import com.querydsl.core.annotations.QueryProjection
-import junrain.contract.vo.Money
+import junrain.common.vo.Money
 import java.time.LocalDateTime
 
 data class ProductPageResult @QueryProjection constructor(

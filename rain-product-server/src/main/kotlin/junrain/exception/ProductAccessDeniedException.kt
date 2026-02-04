@@ -1,5 +1,5 @@
 package junrain.exception
 
-import junrain.contract.exception.BusinessException
+import junrain.common.exception.BusinessException
 
 class ProductAccessDeniedException : BusinessException(ProductErrorCode.PRODUCT_ACCESS_DENIED) {}

@@ -1,22 +1,23 @@
 package junrain.order.command.infrastructure
 
+import junrain.common.vo.Money
 import junrain.order.command.application.dto.OrderPlacementDto
 import junrain.order.command.domain.OrderItem
 import junrain.order.command.domain.OrderProduct
 import junrain.order.command.domain.ProductCatalogService
-import junrain.order.command.infrastructure.http.ProductApiClient
-import junrain.order.command.infrastructure.http.ProductDeductRequest
-import junrain.order.command.infrastructure.http.ProductReserveRequest
+import api.product.ProductApiContract
+import api.product.DeductStocksRequest
+import api.product.ReserveProductsRequest
 import org.springframework.stereotype.Service
 
 @Service
 class ProductCatalogServiceImpl(
-    private val productApiClient: ProductApiClient
+    private val productApiClient: ProductApiContract
 ) : ProductCatalogService {
     override fun reserveProductsForOrder(orderProducts: List<OrderPlacementDto.Command.PlaceAnOrder.PlaceAnOrderProduct>): List<OrderProduct> {
-        val request = ProductReserveRequest(
+        val request = ReserveProductsRequest(
             products = orderProducts.map {
-                ProductReserveRequest.ProductReserveItem(
+                ReserveProductsRequest.ProductReserveItem(
                     productId = it.productId,
                     quantity = it.quantity
                 )
@@ -25,20 +26,20 @@ class ProductCatalogServiceImpl(
 
         val response = productApiClient.reserveProducts(request)
 
-        return response.data?.map {
+        return response.data?.products?.map {
             OrderProduct(
                 productId = it.productId,
                 sellerId = it.sellerId,
                 quantity = it.reservedQuantity,
-                price = it.price
+                price = Money.of(it.price)
             )
         } ?: throw IllegalStateException("Product reserve failed")
     }
 
     override fun deductStocks(orderItems: List<OrderItem>) {
-        val request = ProductDeductRequest(
+        val request = DeductStocksRequest(
             products = orderItems.map {
-                ProductDeductRequest.ProductDeductItem(
+                DeductStocksRequest.ProductDeductItem(
                     productId = it.productId,
                     quantity = it.quantity
                 )

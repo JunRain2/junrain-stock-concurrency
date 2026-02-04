@@ -1,7 +1,7 @@
 package junrain.order.command.domain
 
-import junrain.common.contract.entity.BaseEntity
-import junrain.common.contract.vo.Money
+import junrain.config.jpa.BaseEntity
+import junrain.common.vo.Money
 import junrain.order.command.domain.vo.OrderCode
 import junrain.order.command.domain.vo.Orderer
 import jakarta.persistence.*

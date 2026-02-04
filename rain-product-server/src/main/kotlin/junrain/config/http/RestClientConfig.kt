@@ -1,6 +1,6 @@
 package junrain.config.http
 
-import junrain.product.command.infrastructure.http.MemberApiClient
+import api.member.MemberApiContract
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -16,7 +16,7 @@ class RestClientConfig {
     @Bean
     fun memberApiClient(
         @Value("\${external.services.member.url}") url: String
-    ): MemberApiClient {
+    ): MemberApiContract {
         val restClient = RestClient.builder()
             .baseUrl(url)
             .requestFactory(clientHttpRequestFactory())
@@ -27,7 +27,7 @@ class RestClientConfig {
         return HttpServiceProxyFactory
             .builderFor(adapter)
             .build()
-            .createClient(MemberApiClient::class.java)
+            .createClient(MemberApiContract::class.java)
     }
 
     @Bean

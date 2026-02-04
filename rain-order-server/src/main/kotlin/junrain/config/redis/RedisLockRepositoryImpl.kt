@@ -1,6 +1,6 @@
 package junrain.config.redis
 
-import junrain.contract.lock.LockRepository
+import junrain.common.lock.LockRepository
 import org.redisson.api.RedissonClient
 import org.springframework.stereotype.Component
 import java.util.concurrent.TimeUnit

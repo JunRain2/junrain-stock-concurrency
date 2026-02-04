@@ -1,6 +1,6 @@
 package junrain.product.command.infrastructure
 
-import junrain.contract.exception.InfraException
+import junrain.common.exception.InfraException
 import junrain.config.jdbc.ErrorLogRepository
 import junrain.product.command.domain.StockChange
 import junrain.product.command.infrastructure.mysql.JpaProductRepository

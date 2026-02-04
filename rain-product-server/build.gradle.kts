@@ -12,9 +12,12 @@ kotlin {
 }
 
 dependencies {
-    // Common module
-    implementation(project(":rain-api-common"))
-    ksp(project(":rain-api-common"))
+    // Product API 모듈 (자신의 API 계약)
+    implementation(project(":rain-product-server:rain-product-api"))
+    ksp(project(":rain-product-server:rain-product-api"))
+
+    // Member API 모듈 (다른 서버 호출)
+    implementation(project(":rain-member-server:rain-member-api"))
 
     // Spring Boot
     implementation("org.springframework.boot:spring-boot-starter-web")

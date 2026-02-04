@@ -3,7 +3,7 @@ package junrain.cart.command.domain
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
-import junrain.spring.jpa.BaseEntity
+import junrain.config.jpa.BaseEntity
 
 @Entity
 @Table(name = "cart_items")

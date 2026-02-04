@@ -1,7 +1,7 @@
 package junrain.product.command.application
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import junrain.contract.vo.Money
+import junrain.common.vo.Money
 import junrain.exception.ProductCreationException
 import junrain.exception.ProductDuplicateCodeException
 import junrain.product.command.application.dto.ProductRegisterDto
