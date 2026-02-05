@@ -10,8 +10,8 @@ class MySqlTestContainersConfig {
         private val mySqlContainer: MySQLContainer<*> =
             MySQLContainer(DockerImageName.parse("mysql:8.0"))
                 .apply {
-                    withDatabaseName("foo")
-                    withUsername("test")
+                    withDatabaseName("rain_product_db")
+                    withUsername("root")
                     withPassword("test")
                     withExposedPorts(3306)
                     withCommand(
@@ -19,7 +19,7 @@ class MySqlTestContainersConfig {
                         "--collation-server=utf8mb4_general_ci",
                         "--skip-character-set-client-handshake",
                     )
-                    withInitScript("db/migration/create_table.sql")
+                    withInitScript("db/migration/init.sql")
                     start()
                 }
 

@@ -1,12 +1,17 @@
 package junrain.product.command.application
 
-import junrain.product.command.application.dto.ProductRegisterDto
-import junrain.product.command.domain.OwnerValidationService
+import api.member.MemberApiContract
+import api.member.MemberRoleVerificationResponse
 import io.github.oshai.kotlinlogging.KotlinLogging
+import junrain.api.dto.ApiResponse
+import junrain.product.command.application.dto.ProductRegisterDto
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.mockito.kotlin.any
+import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.mock.mockito.MockBean
@@ -26,9 +31,17 @@ class ProductRegisterServiceIntegrationTest {
     private lateinit var jdbcTemplate: JdbcTemplate
 
     @MockBean
-    private lateinit var ownerValidationService: OwnerValidationService
+    private lateinit var memberApiClient: MemberApiContract
 
     private val testOwnerId = 1L
+
+    @BeforeEach
+    fun setUp() {
+        // MemberApiClient stub 설정
+        whenever(memberApiClient.isMemberSeller(any())).thenReturn(
+            ApiResponse.ok(MemberRoleVerificationResponse(memberId = testOwnerId, isSeller = true))
+        )
+    }
 
     @AfterEach
     fun tearDown() {
@@ -51,6 +64,7 @@ class ProductRegisterServiceIntegrationTest {
         val result = productRegisterService.registerProducts(command)
 
         // then
+        logger.info { "Result: successCount=${result.successCount}, failureCount=${result.failureCount}, failedProducts=${result.failedProducts}" }
         assertEquals(3, result.successCount)
         assertEquals(0, result.failureCount)
         assertTrue(result.failedProducts.isEmpty())
@@ -224,7 +238,12 @@ class ProductRegisterServiceIntegrationTest {
                 createProduct("CODE001", "중복상품", 40000, 400),   // 3: 실패 (요청 내 중복)
                 createProduct("EXISTING", "기존상품중복", 50000, 500), // 4: DB 중복
                 createProduct("CODE004", "상품4", 60000, 600),      // 5: 성공
-                createProduct("CODE005", "이 상품명은 20자를 초과하는 매우 긴 이름입니다", 70000, 700), // 6: 검증 실패 (긴 이름)
+                createProduct(
+                    "CODE005",
+                    "이 상품명은 20자를 초과하는 매우 긴 이름입니다",
+                    70000,
+                    700
+                ), // 6: 검증 실패 (긴 이름)
                 createProduct("CODE006", "상품6", 80000, 800)       // 7: 성공
             )
         )

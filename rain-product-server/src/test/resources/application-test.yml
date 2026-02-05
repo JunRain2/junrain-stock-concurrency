@@ -3,4 +3,5 @@ spring:
     name: rain-product-service-test
 
   quartz:
-    auto-startup: false
+    jdbc:
+      initialize-schema: always
