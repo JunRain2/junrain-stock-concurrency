@@ -1,3 +1,9 @@
+plugins {
+    kotlin("plugin.spring")
+    kotlin("plugin.jpa")
+    id("org.springframework.boot")
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)

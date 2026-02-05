@@ -1,3 +1,10 @@
+plugins {
+    kotlin("plugin.spring")
+    kotlin("plugin.jpa")
+    id("org.springframework.boot")
+    id("com.google.devtools.ksp")
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
@@ -14,7 +21,6 @@ kotlin {
 dependencies {
     // Product API 모듈 (자신의 API 계약)
     implementation(project(":rain-product-server:rain-product-api"))
-    ksp(project(":rain-product-server:rain-product-api"))
 
     // Member API 모듈 (다른 서버 호출)
     implementation(project(":rain-member-server:rain-member-api"))
