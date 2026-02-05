@@ -16,7 +16,6 @@ CREATE TABLE IF NOT EXISTS products
     id                    BIGINT AUTO_INCREMENT PRIMARY KEY,
     owner_id              BIGINT         NOT NULL COMMENT '판매자(판매처) ID',
     product_code          VARCHAR(255)   NOT NULL COMMENT '상품 코드 (VO)',
-    code                  VARCHAR(255)   NOT NULL COMMENT '상품 코드 실제값',
     stock                 BIGINT         NOT NULL DEFAULT 0 COMMENT '현재 재고 수량',
     name                  VARCHAR(20)    NOT NULL COMMENT '상품명 (한글/영문/숫자만)',
     product_price         DECIMAL(19, 2) NOT NULL COMMENT '가격 (Money VO - amount)',
@@ -25,7 +24,6 @@ CREATE TABLE IF NOT EXISTS products
     updated_at            DATETIME(6)    NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6) COMMENT '수정일시',
     deleted_at            DATETIME(6)    NULL COMMENT '삭제일시 (소프트 삭제)',
     UNIQUE KEY uk_product_code (product_code),
-    UNIQUE KEY uk_code (code),
     INDEX idx_owner_id (owner_id),
     CONSTRAINT chk_stock CHECK (stock >= 0),
     CONSTRAINT chk_price CHECK (product_price >= 0)
