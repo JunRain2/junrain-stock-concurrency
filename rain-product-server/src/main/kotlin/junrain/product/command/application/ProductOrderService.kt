@@ -47,7 +47,7 @@ class ProductOrderService(
             StockChange(productId = it.productId, quantity = it.quantity)
         }
 
-        productStockService.reserve(*stockItems.toTypedArray())
+        productStockService.cancelReservation(*stockItems.toTypedArray())
 
         return commands.map { ProductPurchaseDto.Result.Purchase(it.productId) }
     }
