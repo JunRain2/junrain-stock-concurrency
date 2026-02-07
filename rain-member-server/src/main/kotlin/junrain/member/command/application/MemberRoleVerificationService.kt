@@ -9,10 +9,8 @@ import org.springframework.stereotype.Service
 class MemberRoleVerificationService(
     private val memberRepository: MemberRepository
 ) {
-    fun isMemberSeller(command: MemberRoleVerificationDto.Command.IsMemberSeller): MemberRoleVerificationDto.Result.IsMemberSeller {
-        val member = memberRepository.findById(command.memberId).orElseThrow {
-            MemberNotFoundException()
-        }
+    suspend fun isMemberSeller(command: MemberRoleVerificationDto.Command.IsMemberSeller): MemberRoleVerificationDto.Result.IsMemberSeller {
+        val member = memberRepository.findById(command.memberId) ?: throw MemberNotFoundException()
 
         return MemberRoleVerificationDto.Result.IsMemberSeller(member.isSeller())
     }

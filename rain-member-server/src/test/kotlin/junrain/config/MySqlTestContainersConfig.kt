@@ -10,10 +10,11 @@ class MySqlTestContainersConfig {
         private val mySqlContainer: MySQLContainer<*> =
             MySQLContainer(DockerImageName.parse("mysql:8.0"))
                 .apply {
-                    withDatabaseName("test_db")
-                    withUsername("test")
-                    withPassword("test")
+                    withDatabaseName("rain_member_db")
+                    withUsername("root")
+                    withPassword("1234")
                     withExposedPorts(3306)
+                    withInitScript("db/migration/init.sql")
                     withCommand(
                         "--character-set-server=utf8mb4",
                         "--collation-server=utf8mb4_general_ci",
@@ -24,11 +25,10 @@ class MySqlTestContainersConfig {
                 }
 
         init {
-            val mySqlJdbcUrl =
-                mySqlContainer.let { "jdbc:mysql://${it.host}:${it.firstMappedPort}/${it.databaseName}" }
-            System.setProperty("spring.datasource.url", mySqlJdbcUrl)
-            System.setProperty("spring.datasource.username", mySqlContainer.username)
-            System.setProperty("spring.datasource.password", mySqlContainer.password)
+            val r2dbcUrl = "r2dbc:mysql://${mySqlContainer.host}:${mySqlContainer.firstMappedPort}/${mySqlContainer.databaseName}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8"
+            System.setProperty("spring.r2dbc.url", r2dbcUrl)
+            System.setProperty("spring.r2dbc.username", mySqlContainer.username)
+            System.setProperty("spring.r2dbc.password", mySqlContainer.password)
         }
     }
 }

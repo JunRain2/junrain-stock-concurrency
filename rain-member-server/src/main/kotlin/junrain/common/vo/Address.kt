@@ -1,17 +1,11 @@
 package junrain.common.vo
 
-import jakarta.persistence.Column
-import jakarta.persistence.Embeddable
 
-@Embeddable
 data class Address(
-    @Column(name = "postal_code", length = 10)
     val postalCode: String,
 
-    @Column(name = "street_address", length = 200)
     val streetAddress: String,
 
-    @Column(name = "detail_address", length = 100)
     val detailAddress: String? = null,
 ) {
     init {

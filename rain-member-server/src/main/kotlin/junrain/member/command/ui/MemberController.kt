@@ -15,7 +15,7 @@ class MemberController(
     private val memberRoleVerificationService: MemberRoleVerificationService
 ) {
     @GetMapping("/me/seller")
-    fun isMemberSeller(@RequestParam("memberId") memberId: Long): ApiResponse<MemberRoleVerificationResponse> {
+    suspend fun isMemberSeller(@RequestParam("memberId") memberId: Long): ApiResponse<MemberRoleVerificationResponse> {
         val command = MemberRoleVerificationDto.Command.IsMemberSeller(memberId)
         val result = memberRoleVerificationService.isMemberSeller(command)
 
