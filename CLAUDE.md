@@ -139,7 +139,6 @@ Order Server → Product API → Member API
   - Redis: 6379
 - **헬스체크**: 각 서비스는 `/actuator/health` 엔드포인트 제공
 - **실행**: `docker-compose up --build`
-- **문서**: `README-DOCKER.md` 참고
 
 ## Claude 주의사항
 1. 에러는 절대 무시하지 말고 명시적으로 처리 (`BusinessException` 또는 `InfraException` 사용)
