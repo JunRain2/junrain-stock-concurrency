@@ -1,4 +1,4 @@
-package junrain.product.infrastructure.jdbc
+package junrain.product.infrastructure
 
 import junrain.common.vo.Money
 import junrain.product.command.domain.Product
@@ -73,7 +73,11 @@ class JdbcBulkInsertProductRepositoryTest {
         val result = repository.bulkInsert(products)
 
         // then
-        assertEquals(3, result.count { it.isSuccess }, "모든 제품이 성공 처리되어야 합니다 (ON DUPLICATE KEY UPDATE)")
+        assertEquals(
+            3,
+            result.count { it.isSuccess },
+            "모든 제품이 성공 처리되어야 합니다 (ON DUPLICATE KEY UPDATE)"
+        )
         assertEquals(0, result.count { it.isFailure }, "실패한 제품이 없어야 합니다")
 
         // 반환된 ProductCode 확인
@@ -105,7 +109,11 @@ class JdbcBulkInsertProductRepositoryTest {
         val result = repository.bulkInsert(duplicateProducts)
 
         // then
-        assertEquals(3, result.count { it.isSuccess }, "모든 제품이 성공 처리되어야 합니다 (ON DUPLICATE KEY UPDATE)")
+        assertEquals(
+            3,
+            result.count { it.isSuccess },
+            "모든 제품이 성공 처리되어야 합니다 (ON DUPLICATE KEY UPDATE)"
+        )
         assertEquals(0, result.count { it.isFailure }, "실패한 제품이 없어야 합니다")
 
         // 반환된 ProductCode 확인
@@ -228,7 +236,11 @@ class JdbcBulkInsertProductRepositoryTest {
         val result = repository.bulkInsert(mixedProducts)
 
         // then
-        assertEquals(20, result.count { it.isSuccess }, "모든 제품이 성공 처리되어야 합니다 (ON DUPLICATE KEY UPDATE)")
+        assertEquals(
+            20,
+            result.count { it.isSuccess },
+            "모든 제품이 성공 처리되어야 합니다 (ON DUPLICATE KEY UPDATE)"
+        )
         assertEquals(0, result.count { it.isFailure }, "실패한 제품이 없어야 합니다")
 
         // 반환된 ProductCode 개수 확인
@@ -244,7 +256,7 @@ class JdbcBulkInsertProductRepositoryTest {
             ownerId = testOwnerId,
             name = name,
             code = ProductCode(code),
-            price = Money.of(price),
+            price = Money.Companion.of(price),
             stock = stock
         )
     }

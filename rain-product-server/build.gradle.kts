@@ -69,6 +69,18 @@ dependencies {
 
     // Toxiproxy
     testImplementation("org.testcontainers:testcontainers-toxiproxy:2.0.2")
+
+
+    // kotest로 마이그레이션 용
+    // Kotest 핵심
+    testImplementation("io.kotest:kotest-runner-junit5:5.8.0")
+    testImplementation("io.kotest:kotest-assertions-core:5.8.0")
+
+    // Spring 통합
+    testImplementation("io.kotest.extensions:kotest-extensions-spring:1.1.3")
+
+    // MockK
+    testImplementation("com.ninja-squad:springmockk:4.0.2") // mockk이 포함되어 있음
 }
 
 tasks.withType<Test> {
