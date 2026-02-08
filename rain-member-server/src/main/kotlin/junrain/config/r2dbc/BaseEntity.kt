@@ -6,20 +6,24 @@ import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.relational.core.mapping.Column
 import java.time.LocalDateTime
 
-interface BaseEntity {
-    @get:Id
-    val id: Long?
+abstract class BaseEntity {
+    @Id
+    var id: Long? = null
+        private set
 
-    @get:CreatedDate
-    @get:Column("created_at")
-    var createdAt: LocalDateTime?
+    @CreatedDate
+    @Column("created_at")
+    var createdAt: LocalDateTime? = null
+        private set
 
-    @get:LastModifiedDate
-    @get:Column("updated_at")
-    var updatedAt: LocalDateTime?
+    @LastModifiedDate
+    @Column("updated_at")
+    var updatedAt: LocalDateTime? = null
+        private set
 
-    @get:Column("deleted_at")
-    var deletedAt: LocalDateTime?
+    @Column("deleted_at")
+    var deletedAt: LocalDateTime? = null
+        private set
 
     fun delete() {
         deletedAt = LocalDateTime.now()

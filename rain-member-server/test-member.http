@@ -1,0 +1,48 @@
+### ================================
+### Member Server API Tests
+### ================================
+### Base URL: http://localhost:8082
+### API Contract: MemberApiContract
+### ================================
+
+### 1. Check if Member is Seller - True Case
+GET http://localhost:8082/api/v1/members/me/seller?memberId=1
+Content-Type: application/json
+
+### 2. Check if Member is Seller - False Case
+GET http://localhost:8082/api/v1/members/me/seller?memberId=999
+Content-Type: application/json
+
+### 3. Check if Member is Seller - Invalid Member ID (Validation Error)
+GET http://localhost:8082/api/v1/members/me/seller?memberId=0
+Content-Type: application/json
+
+### 4. Check if Member is Seller - Missing Member ID (Validation Error)
+GET http://localhost:8082/api/v1/members/me/seller
+Content-Type: application/json
+
+### 5. Check if Member is Seller - Multiple Member IDs (for comparison)
+### Test with Member ID 1
+GET http://localhost:8082/api/v1/members/me/seller?memberId=1
+Content-Type: application/json
+
+### Test with Member ID 2
+GET http://localhost:8082/api/v1/members/me/seller?memberId=2
+Content-Type: application/json
+
+### Test with Member ID 3
+GET http://localhost:8082/api/v1/members/me/seller?memberId=3
+Content-Type: application/json
+
+
+### ================================
+### Health Check
+### ================================
+
+### 6. Health Check - Actuator
+GET http://localhost:8082/actuator/health
+Content-Type: application/json
+
+### 7. Prometheus Metrics
+GET http://localhost:8082/actuator/prometheus
+Content-Type: text/plain

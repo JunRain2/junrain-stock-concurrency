@@ -1,247 +1,237 @@
 ### ================================
-### Product Registration API Tests
+### Integration Test Scenarios
+### ================================
+### 멀티모듈 환경에서의 통합 테스트 시나리오
+### Member (8082) -> Product (8081) -> Order (8083)
 ### ================================
 
-### 1. Bulk Register - Success Scenario (5000 products)
-< {%
-    const products = [];
-    for (let i = 1; i <= 5000; i++) {
-        products.push({
-            "name": `Product${String(i).padStart(5, '0')}`,
-            "price": 1000 + (i * 10),
-            "stock": 100 + i,
-            "code": `PROD-SUCCESS-${String(i).padStart(5, '0')}`
-        });
-    }
-    request.variables.set("bulkSuccessData", JSON.stringify({ products }));
-%}
-POST http://localhost:8080/api/v1/products/bulk?ownerId=1
+### ================================
+### Scenario 1: 판매자 검증 후 상품 등록
+### ================================
+
+### Step 1-1: 판매자 여부 확인 (Member Server)
+GET http://localhost:8082/api/v1/members/me/seller?memberId=1
 Content-Type: application/json
 
-{{bulkSuccessData}}
-
-### 2. Bulk Register - Partial Failure Scenario (3000 products)
-# Every 100th: duplicate code (will fail)
-# Every 50th: empty name (will fail validation)
-# Every 30th: negative price (will fail)
-# Others: valid data
-< {%
-    const products = [];
-    for (let i = 1; i <= 3000; i++) {
-        if (i % 100 === 0) {
-            products.push({
-                "name": `FailureProduct${String(i).padStart(4, '0')}`,
-                "price": 5000,
-                "stock": 50,
-                "code": "DUPLICATE-CODE"
-            });
-        } else if (i % 50 === 0) {
-            products.push({
-                "name": "",
-                "price": 5000,
-                "stock": 30,
-                "code": `PROD-EMPTY-${String(i).padStart(4, '0')}`
-            });
-        } else if (i % 30 === 0) {
-            products.push({
-                "name": `InvalidProduct${String(i).padStart(4, '0')}`,
-                "price": -1000,
-                "stock": 20,
-                "code": `PROD-NEGATIVE-${String(i).padStart(4, '0')}`
-            });
-        } else {
-            products.push({
-                "name": `MixedProduct${String(i).padStart(4, '0')}`,
-                "price": 2000 + (i * 5),
-                "stock": 80 + i,
-                "code": `PROD-MIXED-${String(i).padStart(4, '0')}`
-            });
-        }
-    }
-    request.variables.set("bulkFailureData", JSON.stringify({ products }));
-%}
-POST http://localhost:8080/api/v1/products/bulk?ownerId=1
-Content-Type: application/json
-
-{{bulkFailureData}}
-
-### 3. Bulk Register - Small Batch (100 products)
-< {%
-    const products = [];
-    for (let i = 1; i <= 100; i++) {
-        products.push({
-            "name": `SmallBatch${String(i).padStart(3, '0')}`,
-            "price": 5000 + (i * 100),
-            "stock": 50 + i,
-            "code": `SMALL-${String(i).padStart(3, '0')}`
-        });
-    }
-    request.variables.set("smallBatchData", JSON.stringify({ products }));
-%}
-POST http://localhost:8080/api/v1/products/bulk?ownerId=2
-Content-Type: application/json
-
-{{smallBatchData}}
-
-### 4. Bulk Register - Multi-Brand Scenario (Owner 3)
-< {%
-    const products = [];
-    for (let i = 1; i <= 1000; i++) {
-        products.push({
-            "name": `Brand3Product${String(i).padStart(4, '0')}`,
-            "price": 3000 + (i * 20),
-            "stock": 150 + i,
-            "code": `BRAND3-${String(i).padStart(4, '0')}`
-        });
-    }
-    request.variables.set("brand3Data", JSON.stringify({ products }));
-%}
-POST http://localhost:8080/api/v1/products/bulk?ownerId=3
-Content-Type: application/json
-
-{{brand3Data}}
-
-### 5. Bulk Register - Empty Products List (Validation Error)
-POST http://localhost:8080/api/v1/products/bulk?ownerId=1
-Content-Type: application/json
-
-{
-  "products": []
-}
-
-### 6. Bulk Register - Missing Required Fields (Validation Error)
-POST http://localhost:8080/api/v1/products/bulk?ownerId=1
+### Step 1-2: 판매자가 상품 등록 (Product Server)
+POST http://localhost:8081/api/v1/products/bulk?ownerId=1
 Content-Type: application/json
 
 {
   "products": [
     {
-      "name": "Valid Product",
+      "name": "IntegrationProduct001",
       "price": 10000,
-      "stock": 100
-    }
-  ]
-}
-
-
-### ================================
-### Product Query API Tests
-### ================================
-
-### 7. Get Product Detail - By ID
-GET http://localhost:8080/api/v1/products/1
-Content-Type: application/json
-
-### 8. Get Product Page - Latest Sorter (Default, No Cursor)
-GET http://localhost:8080/api/v1/products?productName=Product&size=10&sorter=LATEST
-Content-Type: application/json
-
-### 9. Get Product Page - Latest Sorter with OwnerId Filter
-GET http://localhost:8080/api/v1/products?productName=Product&ownerId=1&size=10&sorter=LATEST
-Content-Type: application/json
-
-### 10. Get Product Page - Latest Sorter with Cursor Pagination
-# Note: Replace createdAt and lastProductId with values from previous response
-GET http://localhost:8080/api/v1/products?productName=Product&size=10&sorter=LATEST&lastProductId=100&createdAt=2025-12-26 15:30:45.123456
-Content-Type: application/json
-
-### 11. Get Product Page - Sale Price Ascending
-GET http://localhost:8080/api/v1/products?productName=Product&size=10&sorter=SALE_PRICE_ASC
-Content-Type: application/json
-
-### 12. Get Product Page - Sale Price Ascending with Cursor
-# Note: Replace price and lastProductId with values from previous response
-GET http://localhost:8080/api/v1/products?productName=Product&size=10&sorter=SALE_PRICE_ASC&lastProductId=50&price=2000
-Content-Type: application/json
-
-### 13. Get Product Page - Sale Price Descending
-GET http://localhost:8080/api/v1/products?productName=Product&size=10&sorter=SALE_PRICE_DESC
-Content-Type: application/json
-
-### 14. Get Product Page - Sale Price Descending with Cursor
-# Note: Replace price and lastProductId with values from previous response
-GET http://localhost:8080/api/v1/products?productName=Product&size=10&sorter=SALE_PRICE_DESC&lastProductId=100&price=50000
-Content-Type: application/json
-
-### 15. Get Product Page - Search with Partial Name
-GET http://localhost:8080/api/v1/products?productName=Prod&size=5&sorter=LATEST
-Content-Type: application/json
-
-### 16. Get Product Page - Custom Size (20)
-GET http://localhost:8080/api/v1/products?productName=Product&size=20&sorter=LATEST
-Content-Type: application/json
-
-### 17. Get Product Page - Large Size (100)
-GET http://localhost:8080/api/v1/products?productName=Product&size=100&sorter=SALE_PRICE_ASC
-Content-Type: application/json
-
-### 18. Get Product Page - Invalid Request (Empty productName)
-# Should return validation error
-GET http://localhost:8080/api/v1/products?productName=&size=10&sorter=LATEST
-Content-Type: application/json
-
-### 19. Get Product Page - Filter by Multiple Owners
-GET http://localhost:8080/api/v1/products?productName=Product&ownerId=2&size=10&sorter=LATEST
-Content-Type: application/json
-
-
-### ================================
-### Product Purchase API Tests (Reserve/Order)
-### ================================
-
-### 20. Reserve Products - Single Item
-POST http://localhost:8080/api/v1/products/reserve
-Content-Type: application/json
-
-{
-  "items": [
+      "stock": 100,
+      "code": "INTEG-001"
+    },
     {
-      "productId": 1,
-      "quantity": 5
+      "name": "IntegrationProduct002",
+      "price": 20000,
+      "stock": 200,
+      "code": "INTEG-002"
     }
   ]
 }
 
-### 21. Reserve Products - Multiple Items
-POST http://localhost:8080/api/v1/products/reserve
+### Step 1-3: 등록된 상품 조회 (Product Server)
+GET http://localhost:8081/api/v1/products?productName=Integration&size=10&sorter=LATEST
+Content-Type: application/json
+
+
+### ================================
+### Scenario 2: 상품 예약 및 재고 공제 플로우
+### ================================
+
+### Step 2-1: 상품 재고 가용성 확인 (Product Server)
+GET http://localhost:8081/api/v1/products/stock/availability?productId=1&requiredQuantity=10
+Content-Type: application/json
+
+### Step 2-2: 상품 예약 (Product Server)
+POST http://localhost:8081/api/v1/products/reserve
 Content-Type: application/json
 
 {
-  "items": [
+  "products": [
     {
       "productId": 1,
       "quantity": 10
     },
     {
       "productId": 2,
-      "quantity": 20
-    },
-    {
-      "productId": 3,
-      "quantity": 15
+      "quantity": 5
     }
   ]
 }
 
-### 22. Reserve Products - Large Quantity
-POST http://localhost:8080/api/v1/products/reserve
+### Step 2-3: 주문 확정 후 재고 공제 (Product Server)
+POST http://localhost:8081/api/v1/products/deduct
 Content-Type: application/json
 
 {
-  "items": [
+  "products": [
     {
       "productId": 1,
-      "quantity": 100
+      "quantity": 10
+    },
+    {
+      "productId": 2,
+      "quantity": 5
     }
   ]
 }
 
-### 23. Reserve Products - Insufficient Stock (Will Fail)
-POST http://localhost:8080/api/v1/products/reserve
+### Step 2-4: 재고 공제 후 상품 상세 확인 (Product Server)
+GET http://localhost:8081/api/v1/products/1
+Content-Type: application/json
+
+
+### ================================
+### Scenario 3: 대량 상품 등록 및 조회
+### ================================
+
+### Step 3-1: 판매자 확인 (Member Server)
+GET http://localhost:8082/api/v1/members/me/seller?memberId=2
+Content-Type: application/json
+
+### Step 3-2: 대량 상품 등록 (1000개) (Product Server)
+< {%
+    const products = [];
+    for (let i = 1; i <= 1000; i++) {
+        products.push({
+            "name": `BulkProduct${String(i).padStart(4, '0')}`,
+            "price": 5000 + (i * 10),
+            "stock": 50 + i,
+            "code": `BULK-INTEG-${String(i).padStart(4, '0')}`
+        });
+    }
+    request.variables.set("bulkIntegrationData", JSON.stringify({ products }));
+%}
+POST http://localhost:8081/api/v1/products/bulk?ownerId=2
+Content-Type: application/json
+
+{{bulkIntegrationData}}
+
+### Step 3-3: 등록된 상품 페이징 조회 - 첫 페이지 (Product Server)
+GET http://localhost:8081/api/v1/products?productName=Bulk&size=20&sorter=LATEST
+Content-Type: application/json
+
+### Step 3-4: 등록된 상품 페이징 조회 - 가격순 정렬 (Product Server)
+GET http://localhost:8081/api/v1/products?productName=Bulk&size=20&sorter=SALE_PRICE_ASC
+Content-Type: application/json
+
+
+### ================================
+### Scenario 4: 동시성 테스트 준비 - 동일 상품 여러 번 예약
+### ================================
+
+### Step 4-1: 테스트용 상품 등록 (Product Server)
+POST http://localhost:8081/api/v1/products/bulk?ownerId=1
 Content-Type: application/json
 
 {
-  "items": [
+  "products": [
+    {
+      "name": "ConcurrencyTestProduct",
+      "price": 50000,
+      "stock": 1000,
+      "code": "CONCURRENCY-TEST-001"
+    }
+  ]
+}
+
+### Step 4-2: 동일 상품 예약 시뮬레이션 #1
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": 50
+    }
+  ]
+}
+
+### Step 4-3: 동일 상품 예약 시뮬레이션 #2
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": 50
+    }
+  ]
+}
+
+### Step 4-4: 동일 상품 예약 시뮬레이션 #3
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": 50
+    }
+  ]
+}
+
+### Step 4-5: 재고 확인 (Product Server)
+GET http://localhost:8081/api/v1/products/1
+Content-Type: application/json
+
+
+### ================================
+### Scenario 5: Multi-Seller 상품 조회
+### ================================
+
+### Step 5-1: Seller 1 상품 조회 (Product Server)
+GET http://localhost:8081/api/v1/products?productName=Product&ownerId=1&size=10&sorter=LATEST
+Content-Type: application/json
+
+### Step 5-2: Seller 2 상품 조회 (Product Server)
+GET http://localhost:8081/api/v1/products?productName=Product&ownerId=2&size=10&sorter=LATEST
+Content-Type: application/json
+
+### Step 5-3: Seller 3 상품 조회 (Product Server)
+GET http://localhost:8081/api/v1/products?productName=Product&ownerId=3&size=10&sorter=LATEST
+Content-Type: application/json
+
+### Step 5-4: 전체 상품 조회 (ownerId 필터 없음) (Product Server)
+GET http://localhost:8081/api/v1/products?productName=Product&size=10&sorter=LATEST
+Content-Type: application/json
+
+
+### ================================
+### Scenario 6: 재고 부족 에러 처리
+### ================================
+
+### Step 6-1: 재고 확인 (Product Server)
+GET http://localhost:8081/api/v1/products/stock/availability?productId=1&requiredQuantity=10
+Content-Type: application/json
+
+### Step 6-2: 정상 수량 예약 (Product Server)
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": 10
+    }
+  ]
+}
+
+### Step 6-3: 초과 수량 예약 시도 (실패 예상) (Product Server)
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": [
     {
       "productId": 1,
       "quantity": 999999
@@ -249,237 +239,66 @@ Content-Type: application/json
   ]
 }
 
-### 24. Reserve Products - Invalid Quantity (Negative)
-POST http://localhost:8080/api/v1/products/reserve
+### Step 6-4: 재고 가용성 재확인 (Product Server)
+GET http://localhost:8081/api/v1/products/stock/availability?productId=1&requiredQuantity=999999
 Content-Type: application/json
-
-{
-  "items": [
-    {
-      "productId": 1,
-      "quantity": -10
-    }
-  ]
-}
-
-### 25. Reserve Products - Invalid ProductId (Zero)
-POST http://localhost:8080/api/v1/products/reserve
-Content-Type: application/json
-
-{
-  "items": [
-    {
-      "productId": 0,
-      "quantity": 10
-    }
-  ]
-}
-
-### 26. Cancel Reservation - Single Item
-POST http://localhost:8080/api/v1/products/reserve/cancel
-Content-Type: application/json
-
-{
-  "items": [
-    {
-      "productId": 1,
-      "quantity": 5
-    }
-  ]
-}
-
-### 27. Cancel Reservation - Multiple Items
-POST http://localhost:8080/api/v1/products/reserve/cancel
-Content-Type: application/json
-
-{
-  "items": [
-    {
-      "productId": 1,
-      "quantity": 10
-    },
-    {
-      "productId": 2,
-      "quantity": 20
-    }
-  ]
-}
-
-### 28. Order Products - Single Item
-POST http://localhost:8080/api/v1/products/order
-Content-Type: application/json
-
-{
-  "items": [
-    {
-      "productId": 1,
-      "quantity": 5
-    }
-  ]
-}
-
-### 29. Order Products - Multiple Items
-POST http://localhost:8080/api/v1/products/order
-Content-Type: application/json
-
-{
-  "items": [
-    {
-      "productId": 1,
-      "quantity": 10
-    },
-    {
-      "productId": 2,
-      "quantity": 20
-    },
-    {
-      "productId": 3,
-      "quantity": 15
-    }
-  ]
-}
-
-### 30. Order Products - Bulk Order (10 items)
-POST http://localhost:8080/api/v1/products/order
-Content-Type: application/json
-
-{
-  "items": [
-    {"productId": 1, "quantity": 5},
-    {"productId": 2, "quantity": 10},
-    {"productId": 3, "quantity": 8},
-    {"productId": 4, "quantity": 12},
-    {"productId": 5, "quantity": 6},
-    {"productId": 6, "quantity": 15},
-    {"productId": 7, "quantity": 9},
-    {"productId": 8, "quantity": 7},
-    {"productId": 9, "quantity": 11},
-    {"productId": 10, "quantity": 13}
-  ]
-}
-
-### 31. Cancel Order - Single Item
-POST http://localhost:8080/api/v1/products/order/cancel
-Content-Type: application/json
-
-{
-  "items": [
-    {
-      "productId": 1,
-      "quantity": 5
-    }
-  ]
-}
-
-### 32. Cancel Order - Multiple Items
-POST http://localhost:8080/api/v1/products/order/cancel
-Content-Type: application/json
-
-{
-  "items": [
-    {
-      "productId": 1,
-      "quantity": 10
-    },
-    {
-      "productId": 2,
-      "quantity": 20
-    }
-  ]
-}
 
 
 ### ================================
-### Workflow Test: Reserve -> Order -> Cancel
+### Health Check - All Servers
 ### ================================
 
-### 33. WORKFLOW Step 1: Reserve Products
-POST http://localhost:8080/api/v1/products/reserve
+### Member Server Health
+GET http://localhost:8082/actuator/health
 Content-Type: application/json
 
-{
-  "items": [
-    {
-      "productId": 1,
-      "quantity": 10
-    },
-    {
-      "productId": 2,
-      "quantity": 15
-    }
-  ]
-}
-
-### 34. WORKFLOW Step 2: Order Reserved Products
-POST http://localhost:8080/api/v1/products/order
+### Product Server Health
+GET http://localhost:8081/actuator/health
 Content-Type: application/json
 
-{
-  "items": [
-    {
-      "productId": 1,
-      "quantity": 10
-    },
-    {
-      "productId": 2,
-      "quantity": 15
-    }
-  ]
-}
-
-### 35. WORKFLOW Step 3: Cancel Order
-POST http://localhost:8080/api/v1/products/order/cancel
+### Order Server Health
+GET http://localhost:8083/actuator/health
 Content-Type: application/json
-
-{
-  "items": [
-    {
-      "productId": 1,
-      "quantity": 10
-    },
-    {
-      "productId": 2,
-      "quantity": 15
-    }
-  ]
-}
 
 
 ### ================================
-### Edge Cases & Validation Tests
+### Monitoring - Prometheus Metrics
 ### ================================
 
-### 36. Reserve with Empty Items List (Validation Error)
-POST http://localhost:8080/api/v1/products/reserve
-Content-Type: application/json
+### Member Server Metrics
+GET http://localhost:8082/actuator/prometheus
+Content-Type: text/plain
 
-{
-  "items": []
-}
+### Product Server Metrics
+GET http://localhost:8081/actuator/prometheus
+Content-Type: text/plain
 
-### 37. Order with Missing Request Body (Validation Error)
-POST http://localhost:8080/api/v1/products/order
-Content-Type: application/json
+### Order Server Metrics
+GET http://localhost:8083/actuator/prometheus
+Content-Type: text/plain
 
-### 38. Get Product Detail - Non-existent Product ID
-GET http://localhost:8080/api/v1/products/999999
-Content-Type: application/json
 
-### 39. Bulk Register - Mixed Valid/Invalid Owner IDs
-POST http://localhost:8080/api/v1/products/bulk?ownerId=999
-Content-Type: application/json
-
-{
-  "products": [
-    {
-      "name": "Test Product",
-      "price": 10000,
-      "stock": 100,
-      "code": "TEST-001"
-    }
-  ]
-}
-
-### 40. Search Products - Special Characters in productName
-GET http://localhost:8080/api/v1/products?productName=%ED%95%9C%EA%B8%80%EC%83%81%ED%92%88&size=10&sorter=LATEST
-Content-Type: application/json
+### ================================
+### Quick Reference
+### ================================
+###
+### 서버 포트:
+### - Member Server: 8082
+### - Product Server: 8081
+### - Order Server: 8083
+###
+### 개별 서버 테스트 파일:
+### - rain-member-server/test-member.http
+### - rain-product-server/test-product.http
+###
+### API 계약:
+### - MemberApiContract: rain-member-server/rain-member-api
+### - ProductApiContract: rain-product-server/rain-product-api
+###
+### 주의사항:
+### - Order Server는 Public API를 제공하지 않음
+### - 모든 API는 ApiResponse<T> 래퍼로 응답
+### - 분산락(Redisson)은 Product Server에서 사용
+### - 재고 정합성은 Redis + MySQL 조합으로 보장
+###
+### ================================

@@ -1,0 +1,440 @@
+### ================================
+### Product Server API Tests
+### ================================
+### Base URL: http://localhost:8081
+### API Contract: ProductApiContract
+### ================================
+
+### ================================
+### Command API - Product Registration
+### ================================
+
+### 1. Bulk Register - Success Scenario (5000 products)
+< {%
+    const products = [];
+    for (let i = 1; i <= 5000; i++) {
+        products.push({
+            "name": `Product${String(i).padStart(5, '0')}`,
+            "price": 1000 + (i * 10),
+            "stock": 100 + i,
+            "code": `PROD-SUCCESS-${String(i).padStart(5, '0')}`
+        });
+    }
+    request.variables.set("bulkSuccessData", JSON.stringify({ products }));
+%}
+POST http://localhost:8081/api/v1/products/bulk?ownerId=1
+Content-Type: application/json
+
+{{bulkSuccessData}}
+
+### 2. Bulk Register - Partial Failure Scenario (3000 products)
+# Every 100th: duplicate code (will fail)
+# Every 50th: empty name (will fail validation)
+# Every 30th: negative price (will fail)
+# Others: valid data
+< {%
+    const products = [];
+    for (let i = 1; i <= 3000; i++) {
+        if (i % 100 === 0) {
+            products.push({
+                "name": `FailureProduct${String(i).padStart(4, '0')}`,
+                "price": 5000,
+                "stock": 50,
+                "code": "DUPLICATE-CODE"
+            });
+        } else if (i % 50 === 0) {
+            products.push({
+                "name": "",
+                "price": 5000,
+                "stock": 30,
+                "code": `PROD-EMPTY-${String(i).padStart(4, '0')}`
+            });
+        } else if (i % 30 === 0) {
+            products.push({
+                "name": `InvalidProduct${String(i).padStart(4, '0')}`,
+                "price": -1000,
+                "stock": 20,
+                "code": `PROD-NEGATIVE-${String(i).padStart(4, '0')}`
+            });
+        } else {
+            products.push({
+                "name": `MixedProduct${String(i).padStart(4, '0')}`,
+                "price": 2000 + (i * 5),
+                "stock": 80 + i,
+                "code": `PROD-MIXED-${String(i).padStart(4, '0')}`
+            });
+        }
+    }
+    request.variables.set("bulkFailureData", JSON.stringify({ products }));
+%}
+POST http://localhost:8081/api/v1/products/bulk?ownerId=1
+Content-Type: application/json
+
+{{bulkFailureData}}
+
+### 3. Bulk Register - Small Batch (100 products)
+< {%
+    const products = [];
+    for (let i = 1; i <= 100; i++) {
+        products.push({
+            "name": `SmallBatch${String(i).padStart(3, '0')}`,
+            "price": 5000 + (i * 100),
+            "stock": 50 + i,
+            "code": `SMALL-${String(i).padStart(3, '0')}`
+        });
+    }
+    request.variables.set("smallBatchData", JSON.stringify({ products }));
+%}
+POST http://localhost:8081/api/v1/products/bulk?ownerId=2
+Content-Type: application/json
+
+{{smallBatchData}}
+
+### 4. Bulk Register - Multi-Brand Scenario (Owner 3)
+< {%
+    const products = [];
+    for (let i = 1; i <= 1000; i++) {
+        products.push({
+            "name": `Brand3Product${String(i).padStart(4, '0')}`,
+            "price": 3000 + (i * 20),
+            "stock": 150 + i,
+            "code": `BRAND3-${String(i).padStart(4, '0')}`
+        });
+    }
+    request.variables.set("brand3Data", JSON.stringify({ products }));
+%}
+POST http://localhost:8081/api/v1/products/bulk?ownerId=3
+Content-Type: application/json
+
+{{brand3Data}}
+
+### 5. Bulk Register - Empty Products List (Validation Error)
+POST http://localhost:8081/api/v1/products/bulk?ownerId=1
+Content-Type: application/json
+
+{
+  "products": []
+}
+
+### 6. Bulk Register - Missing Required Fields (Validation Error)
+POST http://localhost:8081/api/v1/products/bulk?ownerId=1
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "name": "Valid Product",
+      "price": 10000,
+      "stock": 100
+    }
+  ]
+}
+
+
+### ================================
+### Command API - Stock Management
+### ================================
+
+### 7. Reserve Products - Single Item
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": 5
+    }
+  ]
+}
+
+### 8. Reserve Products - Multiple Items
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": 10
+    },
+    {
+      "productId": 2,
+      "quantity": 20
+    },
+    {
+      "productId": 3,
+      "quantity": 15
+    }
+  ]
+}
+
+### 9. Reserve Products - Large Quantity
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": 100
+    }
+  ]
+}
+
+### 10. Reserve Products - Insufficient Stock (Will Fail)
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": 999999
+    }
+  ]
+}
+
+### 11. Deduct Stocks - Single Item
+POST http://localhost:8081/api/v1/products/deduct
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": 5
+    }
+  ]
+}
+
+### 12. Deduct Stocks - Multiple Items
+POST http://localhost:8081/api/v1/products/deduct
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": 10
+    },
+    {
+      "productId": 2,
+      "quantity": 20
+    },
+    {
+      "productId": 3,
+      "quantity": 15
+    }
+  ]
+}
+
+### 13. Deduct Stocks - Bulk Order (10 items)
+POST http://localhost:8081/api/v1/products/deduct
+Content-Type: application/json
+
+{
+  "products": [
+    {"productId": 1, "quantity": 5},
+    {"productId": 2, "quantity": 10},
+    {"productId": 3, "quantity": 8},
+    {"productId": 4, "quantity": 12},
+    {"productId": 5, "quantity": 6},
+    {"productId": 6, "quantity": 15},
+    {"productId": 7, "quantity": 9},
+    {"productId": 8, "quantity": 7},
+    {"productId": 9, "quantity": 11},
+    {"productId": 10, "quantity": 13}
+  ]
+}
+
+### 14. Check Stock Availability - Available
+GET http://localhost:8081/api/v1/products/stock/availability?productId=1&requiredQuantity=10
+Content-Type: application/json
+
+### 15. Check Stock Availability - Not Available
+GET http://localhost:8081/api/v1/products/stock/availability?productId=1&requiredQuantity=999999
+Content-Type: application/json
+
+### 16. Check Stock Availability - Invalid Product ID
+GET http://localhost:8081/api/v1/products/stock/availability?productId=999999&requiredQuantity=10
+Content-Type: application/json
+
+
+### ================================
+### Query API - Product Retrieval
+### ================================
+
+### 17. Get Product Detail - By ID
+GET http://localhost:8081/api/v1/products/1
+Content-Type: application/json
+
+### 18. Get Product Detail - Non-existent Product ID
+GET http://localhost:8081/api/v1/products/999999
+Content-Type: application/json
+
+### 19. Get Product Page - Latest Sorter (Default, No Cursor)
+GET http://localhost:8081/api/v1/products?productName=Product&size=10&sorter=LATEST
+Content-Type: application/json
+
+### 20. Get Product Page - Latest Sorter with OwnerId Filter
+GET http://localhost:8081/api/v1/products?productName=Product&ownerId=1&size=10&sorter=LATEST
+Content-Type: application/json
+
+### 21. Get Product Page - Latest Sorter with Cursor Pagination
+# Note: Replace createdAt and lastProductId with values from previous response
+GET http://localhost:8081/api/v1/products?productName=Product&size=10&sorter=LATEST&lastProductId=100&createdAt=2025-12-26 15:30:45.123456
+Content-Type: application/json
+
+### 22. Get Product Page - Sale Price Ascending
+GET http://localhost:8081/api/v1/products?productName=Product&size=10&sorter=SALE_PRICE_ASC
+Content-Type: application/json
+
+### 23. Get Product Page - Sale Price Ascending with Cursor
+# Note: Replace price and lastProductId with values from previous response
+GET http://localhost:8081/api/v1/products?productName=Product&size=10&sorter=SALE_PRICE_ASC&lastProductId=50&price=2000
+Content-Type: application/json
+
+### 24. Get Product Page - Sale Price Descending
+GET http://localhost:8081/api/v1/products?productName=Product&size=10&sorter=SALE_PRICE_DESC
+Content-Type: application/json
+
+### 25. Get Product Page - Sale Price Descending with Cursor
+# Note: Replace price and lastProductId with values from previous response
+GET http://localhost:8081/api/v1/products?productName=Product&size=10&sorter=SALE_PRICE_DESC&lastProductId=100&price=50000
+Content-Type: application/json
+
+### 26. Get Product Page - Search with Partial Name
+GET http://localhost:8081/api/v1/products?productName=Prod&size=5&sorter=LATEST
+Content-Type: application/json
+
+### 27. Get Product Page - Custom Size (20)
+GET http://localhost:8081/api/v1/products?productName=Product&size=20&sorter=LATEST
+Content-Type: application/json
+
+### 28. Get Product Page - Large Size (100)
+GET http://localhost:8081/api/v1/products?productName=Product&size=100&sorter=SALE_PRICE_ASC
+Content-Type: application/json
+
+### 29. Get Product Page - Invalid Request (Empty productName)
+# Should return validation error
+GET http://localhost:8081/api/v1/products?productName=&size=10&sorter=LATEST
+Content-Type: application/json
+
+### 30. Get Product Page - Filter by Multiple Owners
+GET http://localhost:8081/api/v1/products?productName=Product&ownerId=2&size=10&sorter=LATEST
+Content-Type: application/json
+
+### 31. Search Products - Special Characters in productName
+GET http://localhost:8081/api/v1/products?productName=%ED%95%9C%EA%B8%80%EC%83%81%ED%92%88&size=10&sorter=LATEST
+Content-Type: application/json
+
+
+### ================================
+### Workflow Test: Reserve -> Deduct
+### ================================
+
+### 32. WORKFLOW Step 1: Reserve Products
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": 10
+    },
+    {
+      "productId": 2,
+      "quantity": 15
+    }
+  ]
+}
+
+### 33. WORKFLOW Step 2: Deduct Reserved Products
+POST http://localhost:8081/api/v1/products/deduct
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": 10
+    },
+    {
+      "productId": 2,
+      "quantity": 15
+    }
+  ]
+}
+
+
+### ================================
+### Edge Cases & Validation Tests
+### ================================
+
+### 34. Reserve with Empty Items List (Validation Error)
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": []
+}
+
+### 35. Reserve with Invalid Quantity (Negative)
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 1,
+      "quantity": -10
+    }
+  ]
+}
+
+### 36. Reserve with Invalid ProductId (Zero)
+POST http://localhost:8081/api/v1/products/reserve
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "productId": 0,
+      "quantity": 10
+    }
+  ]
+}
+
+### 37. Deduct with Missing Request Body (Validation Error)
+POST http://localhost:8081/api/v1/products/deduct
+Content-Type: application/json
+
+### 38. Bulk Register - Mixed Valid/Invalid Owner IDs
+POST http://localhost:8081/api/v1/products/bulk?ownerId=999
+Content-Type: application/json
+
+{
+  "products": [
+    {
+      "name": "Test Product",
+      "price": 10000,
+      "stock": 100,
+      "code": "TEST-001"
+    }
+  ]
+}
+
+
+### ================================
+### Health Check & Monitoring
+### ================================
+
+### 39. Health Check - Actuator
+GET http://localhost:8081/actuator/health
+Content-Type: application/json
+
+### 40. Prometheus Metrics
+GET http://localhost:8081/actuator/prometheus
+Content-Type: text/plain
