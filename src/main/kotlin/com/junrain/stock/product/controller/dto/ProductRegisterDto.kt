@@ -1,24 +1,12 @@
 package com.junrain.stock.product.controller.dto
 
 import jakarta.validation.Valid
-import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotEmpty
 import com.junrain.stock.product.application.command.ProductRegisterDto as AppProductRegisterDto
 
 class ProductRegisterDto {
     class Request {
-        data class Register(
-            @field:NotBlank(message = "상품명은 필수입니다")
-            val name: String,
-            @field:Min(1, message = "가격은 반드시 양수여야 합니다.")
-            val price: Long,
-            @field:Min(1, message = "수량은 반드시 양수여야 합니다.")
-            val stock: Long,
-            @field:NotBlank(message = "상품코드는 필수입니다.")
-            val code: String,
-        )
-
         /**
          * 요구사항에 부분 성공이 존재
          * @Valid를 통해서 엄격하게 검사를 할 경우 전체 요청이 들어오지 않아 전체 실패
@@ -41,14 +29,6 @@ class ProductRegisterDto {
     }
 
     class Response {
-        data class Register(
-            val productId: Long,
-        ) {
-            companion object {
-                fun from(result: AppProductRegisterDto.Result.Register): Register = Register(productId = result.productId)
-            }
-        }
-
         data class BulkRegister(
             val successCount: Int,
             val failureCount: Int,

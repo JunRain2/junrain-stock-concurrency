@@ -2,14 +2,6 @@ package com.junrain.stock.product.application.command
 
 class ProductRegisterDto {
     class Command {
-        data class Register(
-            val ownerId: Long,
-            val name: String,
-            val price: Long,
-            val stock: Long,
-            val code: String,
-        )
-
         data class BulkRegister(
             val ownerId: Long,
             val products: List<RegisterProduct>,
@@ -32,10 +24,6 @@ class ProductRegisterDto {
     }
 
     class Result {
-        data class Register(
-            val productId: Long,
-        )
-
         data class BulkRegister(
             val successCount: Int,
             val failureCount: Int,

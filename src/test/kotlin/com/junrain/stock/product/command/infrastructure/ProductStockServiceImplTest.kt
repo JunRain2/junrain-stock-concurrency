@@ -1,7 +1,6 @@
 package com.junrain.stock.product.infra
 
 import com.junrain.stock.common.domain.InfraException
-import com.junrain.stock.common.infra.jdbc.ErrorLogRepository
 import com.junrain.stock.product.domain.StockChange
 import com.junrain.stock.product.infra.mysql.JpaProductRepository
 import com.junrain.stock.product.infra.redis.RedisStockRepository
@@ -28,9 +27,6 @@ class ProductStockServiceImplTest {
 
     @Mock
     private lateinit var jpaProductRepository: JpaProductRepository
-
-    @Mock
-    private lateinit var errorLogRepository: ErrorLogRepository
 
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var testScope: TestScope
@@ -65,11 +61,10 @@ class ProductStockServiceImplTest {
 
         // then
         verify(redisStockRepository, times(1)).decreaseStock(check { assertNotNull(it) }, any(), any())
-        verifyNoInteractions(errorLogRepository)
     }
 
     @Test
-    fun `reserve 시 RedisConnectionException이 발생하면 InfraHandledException을 던져야 한다`() {
+    fun `reserve 시 RedisConnectionException이 발생하면 InfraException을 던져야 한다`() {
         // given
         val changes = arrayOf(StockChange(productId = 1L, quantity = 10L))
         val exception = InfraException(RedisConnectionException("Connection failed"))
@@ -83,11 +78,10 @@ class ProductStockServiceImplTest {
             }
 
         assertEquals(exception.cause, thrown.cause)
-        verifyNoInteractions(errorLogRepository)
     }
 
     @Test
-    fun `reserve 시 RedisTimeoutException이 발생하면 InfraHandledException을 던져야 한다`() =
+    fun `reserve 시 RedisTimeoutException이 발생하면 InfraException을 던져야 한다`() =
         runTest {
             // given
             val changes = arrayOf(StockChange(productId = 1L, quantity = 10L))
@@ -119,7 +113,6 @@ class ProductStockServiceImplTest {
             }
 
         assertEquals(exception, thrown)
-        verifyNoInteractions(errorLogRepository)
     }
 
     // ==================== cancelReservation() 테스트 ====================
@@ -138,11 +131,10 @@ class ProductStockServiceImplTest {
 
         // then
         verify(redisStockRepository, times(1)).increaseStock(check { assertNotNull(it) }, any(), any())
-        verifyNoInteractions(errorLogRepository)
     }
 
     @Test
-    fun `cancelReservation 시 RedisConnectionException이 발생하면 InfraHandledException을 던져야 한다`() =
+    fun `cancelReservation 시 RedisConnectionException이 발생하면 InfraException을 던져야 한다`() =
         runTest {
             // given
             val changes = arrayOf(StockChange(productId = 1L, quantity = 10L))
@@ -160,7 +152,7 @@ class ProductStockServiceImplTest {
         }
 
     @Test
-    fun `cancelReservation 시 RedisTimeoutException이 발생하면 InfraHandledException을 던져야 한다`() {
+    fun `cancelReservation 시 RedisTimeoutException이 발생하면 InfraException을 던져야 한다`() {
         // given
         val changes = arrayOf(StockChange(productId = 1L, quantity = 10L))
         val exception = InfraException(RedisTimeoutException("Timeout"))
@@ -191,7 +183,6 @@ class ProductStockServiceImplTest {
             }
 
         assertEquals(exception, thrown)
-        verifyNoInteractions(errorLogRepository)
     }
 
     // ==================== increase() 테스트 ====================
@@ -276,7 +267,6 @@ class ProductStockServiceImplTest {
         verify(jpaProductRepository, times(1)).updateProductStock(1L, -10L)
         verify(jpaProductRepository, times(1)).updateProductStock(2L, -5L)
         verifyNoInteractions(redisStockRepository)
-        verifyNoInteractions(errorLogRepository)
     }
 
     @Test
@@ -295,6 +285,5 @@ class ProductStockServiceImplTest {
 
         assertEquals(exception, thrown)
         verifyNoInteractions(redisStockRepository)
-        verifyNoInteractions(errorLogRepository)
     }
 }

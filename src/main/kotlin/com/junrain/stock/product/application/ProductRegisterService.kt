@@ -9,10 +9,7 @@ import com.junrain.stock.product.domain.ProductRepository
 import com.junrain.stock.product.domain.exception.ProductCreationException
 import com.junrain.stock.product.domain.exception.ProductDuplicateCodeException
 import com.junrain.stock.product.domain.vo.ProductCode
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Service
-
-private val logger = KotlinLogging.logger { }
 
 @Service
 class ProductRegisterService(

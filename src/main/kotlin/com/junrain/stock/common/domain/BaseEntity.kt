@@ -27,12 +27,4 @@ abstract class BaseEntity {
     @Column(name = "updated_at", nullable = false)
     lateinit var updatedAt: LocalDateTime
         private set
-
-    @Column(name = "deleted_at")
-    var deletedAt: LocalDateTime? = null
-        private set
-
-    fun delete() {
-        deletedAt = LocalDateTime.now()
-    }
 }
