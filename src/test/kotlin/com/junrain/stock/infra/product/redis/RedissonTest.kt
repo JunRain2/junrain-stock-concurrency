@@ -1,4 +1,4 @@
-package com.junrain.stock.infra.productstructure.redis
+package com.junrain.stock.infra.product.redis
 
 import com.junrain.stock.config.RedisTestContainersConfig.Companion.redisProxy
 import eu.rekawek.toxiproxy.model.ToxicDirection

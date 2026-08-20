@@ -1,4 +1,4 @@
-package com.junrain.stock.infra.productstructure.jdbc
+package com.junrain.stock.infra.product.mysql
 
 import com.junrain.stock.domain.common.Money
 import com.junrain.stock.domain.member.Member
@@ -18,7 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import kotlin.test.assertEquals
 
 @SpringBootTest
-class JdbcBulkInsertProductRepositoryTest {
+class JdbcProductRepositoryTest {
     @Autowired
     private lateinit var repository: JdbcProductRepository
 

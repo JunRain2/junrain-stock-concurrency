@@ -1,4 +1,4 @@
-package com.junrain.stock.global.logging
+package com.junrain.stock.infra.common.jdbc
 
 import com.fasterxml.jackson.core.type.TypeReference
 import com.junrain.stock.infra.common.jdbc.ErrorLogRepository
