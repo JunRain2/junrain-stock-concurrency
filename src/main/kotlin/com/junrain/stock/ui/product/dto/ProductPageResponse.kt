@@ -1,6 +1,6 @@
 package com.junrain.stock.ui.product.dto
 
-import com.junrain.stock.application.product.query.ProductPageResult
+import com.junrain.stock.application.product.GetProductPage
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
@@ -17,7 +17,7 @@ data class ProductPageResponse(
     )
 
     companion object {
-        fun from(result: ProductPageResult): ProductPageResponse =
+        fun from(result: GetProductPage.Result): ProductPageResponse =
             ProductPageResponse(
                 productId = result.productId,
                 name = result.name,

@@ -3,7 +3,7 @@ package com.junrain.stock.ui.product.dto
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotEmpty
-import com.junrain.stock.application.product.command.ProductRegisterDto as AppProductRegisterDto
+import com.junrain.stock.application.product.RegisterProducts
 
 class ProductRegisterDto {
     class Request {
@@ -40,7 +40,7 @@ class ProductRegisterDto {
             )
 
             companion object {
-                fun from(result: AppProductRegisterDto.Result.BulkRegister): BulkRegister =
+                fun from(result: RegisterProducts.Result): BulkRegister =
                     BulkRegister(
                         successCount = result.successCount,
                         failureCount = result.failureCount,

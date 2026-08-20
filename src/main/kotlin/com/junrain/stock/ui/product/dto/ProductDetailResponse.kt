@@ -1,6 +1,6 @@
 package com.junrain.stock.ui.product.dto
 
-import com.junrain.stock.application.product.query.ProductDetailResult
+import com.junrain.stock.application.product.GetProductDetail
 import java.math.BigDecimal
 
 data class ProductDetailResponse(
@@ -17,7 +17,7 @@ data class ProductDetailResponse(
     )
 
     companion object {
-        fun from(result: ProductDetailResult): ProductDetailResponse =
+        fun from(result: GetProductDetail.Result): ProductDetailResponse =
             ProductDetailResponse(
                 productId = result.productId,
                 name = result.name,

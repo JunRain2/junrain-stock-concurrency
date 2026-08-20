@@ -5,10 +5,10 @@ import com.junrain.stock.domain.member.exception.MemberNotFoundException
 import org.springframework.stereotype.Service
 
 @Service
-class MemberRoleVerificationService(
+class VerifyMemberIsSeller(
     private val memberRepository: MemberRepository,
 ) {
-    fun isMemberSeller(memberId: Long): Boolean {
+    operator fun invoke(memberId: Long): Boolean {
         val member =
             memberRepository.findById(memberId).orElseThrow {
                 MemberNotFoundException()

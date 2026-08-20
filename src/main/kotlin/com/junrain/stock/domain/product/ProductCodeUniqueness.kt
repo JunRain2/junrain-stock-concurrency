@@ -1,11 +1,9 @@
 package com.junrain.stock.domain.product
 
 import com.junrain.stock.domain.product.exception.ProductDuplicateCodeException
-import org.springframework.stereotype.Service
 
-@Service
-class ProductCodeUniquenessService {
-    fun ensureProductCodeUniqueness(products: List<Result<Product>>): List<Result<Product>> {
+object ProductCodeUniqueness {
+    fun ensure(products: List<Result<Product>>): List<Result<Product>> {
         val duplication =
             products
                 .mapNotNull { it.getOrNull() }

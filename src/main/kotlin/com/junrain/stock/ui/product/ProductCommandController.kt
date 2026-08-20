@@ -1,28 +1,27 @@
 package com.junrain.stock.ui.product
 
+import com.junrain.stock.application.product.RegisterProducts
 import com.junrain.stock.ui.common.ApiResponse
-import com.junrain.stock.application.product.ProductRegisterService
+import com.junrain.stock.ui.product.dto.ProductRegisterDto
 import jakarta.validation.Valid
 import org.springframework.web.bind.annotation.*
-import com.junrain.stock.application.product.command.ProductRegisterDto as AppProductRegisterDto
-import com.junrain.stock.ui.product.dto.ProductRegisterDto as UiProductRegisterDto
 
 @RestController
 @RequestMapping("/api/v1/products")
 class ProductCommandController(
-    private val productRegisterService: ProductRegisterService,
+    private val registerProducts: RegisterProducts,
 ) {
     @PostMapping("/bulk")
     fun registerProducts(
-        @Valid @RequestBody request: UiProductRegisterDto.Request.BulkRegister,
+        @Valid @RequestBody request: ProductRegisterDto.Request.BulkRegister,
         @RequestParam ownerId: Long,
-    ): ApiResponse<UiProductRegisterDto.Response.BulkRegister> {
+    ): ApiResponse<ProductRegisterDto.Response.BulkRegister> {
         val command =
-            AppProductRegisterDto.Command.BulkRegister(
+            RegisterProducts.Command(
                 ownerId = ownerId,
                 products =
                     request.products.map {
-                        AppProductRegisterDto.Command.BulkRegister.RegisterProduct(
+                        RegisterProducts.Command.RegisterProduct(
                             name = it.name,
                             price = it.price,
                             stock = it.stock,
@@ -30,8 +29,8 @@ class ProductCommandController(
                         )
                     },
             )
-        val result = productRegisterService.registerProducts(command)
-        val response = UiProductRegisterDto.Response.BulkRegister.from(result)
+        val result = registerProducts(command)
+        val response = ProductRegisterDto.Response.BulkRegister.from(result)
 
         return ApiResponse.ok(response)
     }

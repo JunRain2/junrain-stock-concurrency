@@ -1,8 +1,6 @@
 package com.junrain.stock.application.product
 
 import com.junrain.stock.domain.common.Money
-import com.junrain.stock.application.product.query.ProductPageQuery
-import com.junrain.stock.application.product.query.ProductPageResult
 import com.junrain.stock.application.product.query.ProductSorter
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
@@ -20,15 +18,15 @@ import java.time.LocalDateTime
 
 @ExtendWith(MockitoExtension::class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-class ProductQueryServiceTest {
+class GetProductPageTest {
     @Mock
     private lateinit var productQueryRepository: ProductQueryRepository
 
-    private lateinit var productQueryService: ProductQueryService
+    private lateinit var getProductPage: GetProductPage
 
     @BeforeEach
     fun setUp() {
-        productQueryService = ProductQueryService(productQueryRepository)
+        getProductPage = GetProductPage(productQueryRepository)
     }
 
     @Test
@@ -40,7 +38,7 @@ class ProductQueryServiceTest {
                 createdAt = null,
             )
         val query =
-            ProductPageQuery(
+            GetProductPage.Query(
                 ownerId = null,
                 productName = "Product",
                 productSorter = sorter,
@@ -58,7 +56,7 @@ class ProductQueryServiceTest {
         ).thenReturn(products)
 
         // when
-        val result = productQueryService.getProductPage(query)
+        val result = getProductPage(query)
 
         // then
         assertEquals(10, result.data.size)
@@ -72,7 +70,7 @@ class ProductQueryServiceTest {
     fun `다음 페이지가 있을 경우 hasNext가 true여야 한다`() {
         // given
         val query =
-            ProductPageQuery(
+            GetProductPage.Query(
                 ownerId = null,
                 productName = "Product",
                 productSorter =
@@ -89,7 +87,7 @@ class ProductQueryServiceTest {
             .thenReturn(products)
 
         // when
-        val result = productQueryService.getProductPage(query)
+        val result = getProductPage(query)
 
         // then
         assertEquals(10, result.data.size) // take(10)으로 잘림
@@ -103,7 +101,7 @@ class ProductQueryServiceTest {
         // given
         val ownerId = 1L
         val query =
-            ProductPageQuery(
+            GetProductPage.Query(
                 ownerId = ownerId,
                 productName = "Product",
                 productSorter =
@@ -119,7 +117,7 @@ class ProductQueryServiceTest {
             .thenReturn(products)
 
         // when
-        val result = productQueryService.getProductPage(query)
+        val result = getProductPage(query)
 
         // then
         assertEquals(5, result.data.size)
@@ -132,7 +130,7 @@ class ProductQueryServiceTest {
     fun `가격 오름차순 정렬로 상품 페이지를 조회할 수 있다`() {
         // given
         val query =
-            ProductPageQuery(
+            GetProductPage.Query(
                 ownerId = null,
                 productName = "Product",
                 productSorter =
@@ -148,7 +146,7 @@ class ProductQueryServiceTest {
             .thenReturn(products)
 
         // when
-        val result = productQueryService.getProductPage(query)
+        val result = getProductPage(query)
 
         // then
         assertEquals(10, result.data.size)
@@ -161,7 +159,7 @@ class ProductQueryServiceTest {
     fun `가격 내림차순 정렬로 상품 페이지를 조회할 수 있다`() {
         // given
         val query =
-            ProductPageQuery(
+            GetProductPage.Query(
                 ownerId = null,
                 productName = "Product",
                 productSorter =
@@ -177,7 +175,7 @@ class ProductQueryServiceTest {
             .thenReturn(products)
 
         // when
-        val result = productQueryService.getProductPage(query)
+        val result = getProductPage(query)
 
         // then
         assertEquals(10, result.data.size)
@@ -192,7 +190,7 @@ class ProductQueryServiceTest {
         val lastProductId = 10L
         val createdAt = LocalDateTime.now()
         val query =
-            ProductPageQuery(
+            GetProductPage.Query(
                 ownerId = null,
                 productName = "Product",
                 productSorter =
@@ -208,7 +206,7 @@ class ProductQueryServiceTest {
             .thenReturn(products)
 
         // when
-        val result = productQueryService.getProductPage(query)
+        val result = getProductPage(query)
 
         // then
         assertEquals(10, result.data.size)
@@ -220,7 +218,7 @@ class ProductQueryServiceTest {
     fun `상품명으로 전위 검색이 가능해야 한다`() {
         // given
         val query =
-            ProductPageQuery(
+            GetProductPage.Query(
                 ownerId = null,
                 productName = "Prod",
                 productSorter =
@@ -236,7 +234,7 @@ class ProductQueryServiceTest {
             .thenReturn(products)
 
         // when
-        val result = productQueryService.getProductPage(query)
+        val result = getProductPage(query)
 
         // then
         assertEquals(5, result.data.size)
@@ -249,7 +247,7 @@ class ProductQueryServiceTest {
         // given
         val requestSize = 5
         val query =
-            ProductPageQuery(
+            GetProductPage.Query(
                 ownerId = null,
                 productName = "Product",
                 productSorter =
@@ -265,7 +263,7 @@ class ProductQueryServiceTest {
             .thenReturn(products)
 
         // when
-        val result = productQueryService.getProductPage(query)
+        val result = getProductPage(query)
 
         // then
         assertEquals(requestSize, result.data.size)
@@ -277,7 +275,7 @@ class ProductQueryServiceTest {
     fun `조회 결과가 없으면 빈 응답을 반환해야 한다`() {
         // given
         val query =
-            ProductPageQuery(
+            GetProductPage.Query(
                 ownerId = null,
                 productName = "NonExistent",
                 productSorter =
@@ -293,7 +291,7 @@ class ProductQueryServiceTest {
             .thenReturn(emptyList())
 
         // when
-        val result = productQueryService.getProductPage(query)
+        val result = getProductPage(query)
 
         // then
         assertEquals(0, result.data.size)
@@ -308,7 +306,7 @@ class ProductQueryServiceTest {
         val lastProductId = 5L
         val price = BigDecimal("5000")
         val query =
-            ProductPageQuery(
+            GetProductPage.Query(
                 ownerId = null,
                 productName = "Product",
                 productSorter =
@@ -324,7 +322,7 @@ class ProductQueryServiceTest {
             .thenReturn(products)
 
         // when
-        val result = productQueryService.getProductPage(query)
+        val result = getProductPage(query)
 
         // then
         assertEquals(10, result.data.size)
@@ -339,7 +337,7 @@ class ProductQueryServiceTest {
         val lastProductId = 5L
         val price = BigDecimal("15000")
         val query =
-            ProductPageQuery(
+            GetProductPage.Query(
                 ownerId = null,
                 productName = "Product",
                 productSorter =
@@ -355,7 +353,7 @@ class ProductQueryServiceTest {
             .thenReturn(products)
 
         // when
-        val result = productQueryService.getProductPage(query)
+        val result = getProductPage(query)
 
         // then
         assertEquals(10, result.data.size)
@@ -370,14 +368,14 @@ class ProductQueryServiceTest {
         ownerId: Long = 1L,
         startId: Long = 1L,
         startPrice: Int = 1000,
-    ): List<ProductPageResult> =
+    ): List<GetProductPage.Result> =
         (0 until count).map { index ->
-            ProductPageResult(
+            GetProductPage.Result(
                 productId = startId + index,
                 name = "Product${startId + index}",
                 price = Money.of((startPrice + index * 1000).toLong()),
                 owner =
-                    ProductPageResult.OwnerResponse(
+                    GetProductPage.Result.Owner(
                         ownerId = ownerId,
                         name = "Owner$ownerId",
                     ),

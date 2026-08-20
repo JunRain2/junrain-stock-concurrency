@@ -2,7 +2,13 @@ package com.junrain.stock.infra.product.querydsl
 
 import com.junrain.stock.domain.member.QMember
 import com.junrain.stock.application.product.ProductQueryRepository
-import com.junrain.stock.application.product.query.*
+import com.junrain.stock.application.product.GetProductDetail
+import com.junrain.stock.application.product.GetProductPage
+import com.junrain.stock.application.product.QGetProductDetail_Result
+import com.junrain.stock.application.product.QGetProductDetail_Result_Owner
+import com.junrain.stock.application.product.QGetProductPage_Result
+import com.junrain.stock.application.product.QGetProductPage_Result_Owner
+import com.junrain.stock.application.product.query.ProductSorter
 import com.junrain.stock.domain.product.QProduct
 import com.querydsl.core.BooleanBuilder
 import com.querydsl.jpa.impl.JPAQueryFactory
@@ -16,19 +22,19 @@ class QueryDslProductQueryRepositoryImpl(
         private const val HAS_NEXT_CHECK_SIZE = 1L
     }
 
-    override fun findById(productId: Long): ProductDetailResult? {
+    override fun findById(productId: Long): GetProductDetail.Result? {
         val qProduct = QProduct.product
         val qMember = QMember.member
 
         return jpaQueryFactory
             .select(
-                QProductDetailResult(
+                QGetProductDetail_Result(
                     qProduct.id,
                     qProduct.name,
                     qProduct.code.code,
                     qProduct.price.amount,
                     qProduct.stock,
-                    QProductDetailResult_OwnerResponse(
+                    QGetProductDetail_Result_Owner(
                         qMember.id,
                         qMember.name,
                     ),
@@ -45,7 +51,7 @@ class QueryDslProductQueryRepositoryImpl(
         size: Int,
         productName: String,
         sortRequest: ProductSorter,
-    ): List<ProductPageResult> {
+    ): List<GetProductPage.Result> {
         val qProduct = QProduct.product
         val qMember = QMember.member
 
@@ -68,11 +74,11 @@ class QueryDslProductQueryRepositoryImpl(
 
         return jpaQueryFactory
             .select(
-                QProductPageResult(
+                QGetProductPage_Result(
                     qProduct.id,
                     qProduct.name,
                     qProduct.price,
-                    QProductPageResult_OwnerResponse(
+                    QGetProductPage_Result_Owner(
                         qMember.id,
                         qMember.name,
                     ),

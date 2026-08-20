@@ -3,7 +3,6 @@ package com.junrain.stock.application.product
 import com.junrain.stock.domain.member.Member
 import com.junrain.stock.domain.member.MemberRepository
 import com.junrain.stock.domain.member.MemberType
-import com.junrain.stock.application.product.command.ProductRegisterDto
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -19,9 +18,9 @@ private val logger = KotlinLogging.logger { }
 
 @SpringBootTest
 @Transactional
-class ProductRegisterServiceIntegrationTest {
+class RegisterProductsIntegrationTest {
     @Autowired
-    private lateinit var productRegisterService: ProductRegisterService
+    private lateinit var registerProducts: RegisterProducts
 
     @Autowired
     private lateinit var memberRepository: MemberRepository
@@ -53,7 +52,7 @@ class ProductRegisterServiceIntegrationTest {
     fun `모든 상품이 정상적으로 등록되는 경우`() {
         // given
         val command =
-            ProductRegisterDto.Command.BulkRegister(
+            RegisterProducts.Command(
                 ownerId = seller.id,
                 products =
                     listOf(
@@ -64,7 +63,7 @@ class ProductRegisterServiceIntegrationTest {
             )
 
         // when
-        val result = productRegisterService.registerProducts(command)
+        val result = registerProducts(command)
 
         // then
         assertEquals(3, result.successCount)
@@ -76,7 +75,7 @@ class ProductRegisterServiceIntegrationTest {
     fun `검증 실패가 발생한 경우 - 순서 보장 확인`() {
         // given
         val command =
-            ProductRegisterDto.Command.BulkRegister(
+            RegisterProducts.Command(
                 ownerId = seller.id,
                 products =
                     listOf(
@@ -94,7 +93,7 @@ class ProductRegisterServiceIntegrationTest {
             )
 
         // when
-        val result = productRegisterService.registerProducts(command)
+        val result = registerProducts(command)
 
         // then
         assertEquals(3, result.successCount)
@@ -114,7 +113,7 @@ class ProductRegisterServiceIntegrationTest {
     fun `중복 ProductCode 검증 - 순서 보장 확인`() {
         // given
         val command =
-            ProductRegisterDto.Command.BulkRegister(
+            RegisterProducts.Command(
                 ownerId = seller.id,
                 products =
                     listOf(
@@ -127,7 +126,7 @@ class ProductRegisterServiceIntegrationTest {
             )
 
         // when
-        val result = productRegisterService.registerProducts(command)
+        val result = registerProducts(command)
 
         // then
         assertEquals(1, result.successCount) // CODE003만 성공
@@ -146,8 +145,8 @@ class ProductRegisterServiceIntegrationTest {
     @Test
     fun `DB 중복 제약조건 위반 - 순서 보장 확인`() {
         // given - 먼저 하나 저장
-        productRegisterService.registerProducts(
-            ProductRegisterDto.Command.BulkRegister(
+        registerProducts(
+            RegisterProducts.Command(
                 ownerId = seller.id,
                 products = listOf(createProduct("CODE001", "기존상품", 10000, 100)),
             ),
@@ -155,7 +154,7 @@ class ProductRegisterServiceIntegrationTest {
 
         // when - 같은 코드로 다시 등록 시도
         val command =
-            ProductRegisterDto.Command.BulkRegister(
+            RegisterProducts.Command(
                 ownerId = seller.id,
                 products =
                     listOf(
@@ -165,7 +164,7 @@ class ProductRegisterServiceIntegrationTest {
                     ),
             )
 
-        val result = productRegisterService.registerProducts(command)
+        val result = registerProducts(command)
 
         // then
         assertEquals(2, result.successCount)
@@ -182,13 +181,13 @@ class ProductRegisterServiceIntegrationTest {
             }
 
         val command =
-            ProductRegisterDto.Command.BulkRegister(
+            RegisterProducts.Command(
                 ownerId = seller.id,
                 products = products,
             )
 
         // when
-        val result = productRegisterService.registerProducts(command)
+        val result = registerProducts(command)
 
         // then
         assertEquals(5000, result.successCount)
@@ -218,13 +217,13 @@ class ProductRegisterServiceIntegrationTest {
             }
 
         val command =
-            ProductRegisterDto.Command.BulkRegister(
+            RegisterProducts.Command(
                 ownerId = seller.id,
                 products = products,
             )
 
         // when
-        val result = productRegisterService.registerProducts(command)
+        val result = registerProducts(command)
 
         // then
         assertEquals(90, result.successCount)
@@ -240,15 +239,15 @@ class ProductRegisterServiceIntegrationTest {
     fun `부분 성공 - 다양한 실패 케이스 혼합`() {
         // given
         // 먼저 하나 저장 (DB 중복 테스트용)
-        productRegisterService.registerProducts(
-            ProductRegisterDto.Command.BulkRegister(
+        registerProducts(
+            RegisterProducts.Command(
                 ownerId = seller.id,
                 products = listOf(createProduct("EXISTING", "기존상품", 10000, 100)),
             ),
         )
 
         val command =
-            ProductRegisterDto.Command.BulkRegister(
+            RegisterProducts.Command(
                 ownerId = seller.id,
                 products =
                     listOf(
@@ -264,7 +263,7 @@ class ProductRegisterServiceIntegrationTest {
             )
 
         // when
-        val result = productRegisterService.registerProducts(command)
+        val result = registerProducts(command)
         logger.info { result }
 
         // then
@@ -281,8 +280,8 @@ class ProductRegisterServiceIntegrationTest {
         name: String,
         price: Long,
         stock: Long,
-    ): ProductRegisterDto.Command.BulkRegister.RegisterProduct =
-        ProductRegisterDto.Command.BulkRegister.RegisterProduct(
+    ): RegisterProducts.Command.RegisterProduct =
+        RegisterProducts.Command.RegisterProduct(
             name = name,
             price = price,
             stock = stock,
