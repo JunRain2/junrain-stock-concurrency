@@ -1,9 +1,9 @@
-package com.junrain.stock.product.infra.batch
+package com.junrain.stock.infra.product.batch
 
 import com.fasterxml.jackson.core.type.TypeReference
-import com.junrain.stock.common.infra.jdbc.ErrorLogRepository
-import com.junrain.stock.common.infra.jdbc.ErrorLogType
-import com.junrain.stock.product.domain.StockChange
+import com.junrain.stock.infra.common.jdbc.ErrorLogRepository
+import com.junrain.stock.infra.common.jdbc.ErrorLogType
+import com.junrain.stock.domain.product.StockChange
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

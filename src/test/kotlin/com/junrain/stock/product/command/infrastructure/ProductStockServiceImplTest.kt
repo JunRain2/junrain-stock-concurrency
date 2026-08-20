@@ -1,9 +1,9 @@
-package com.junrain.stock.product.infra
+package com.junrain.stock.infra.product
 
-import com.junrain.stock.common.domain.InfraException
-import com.junrain.stock.product.domain.StockChange
-import com.junrain.stock.product.infra.mysql.JpaProductRepository
-import com.junrain.stock.product.infra.redis.RedisStockRepository
+import com.junrain.stock.domain.common.InfraException
+import com.junrain.stock.domain.product.StockChange
+import com.junrain.stock.infra.product.mysql.JpaProductRepository
+import com.junrain.stock.infra.product.redis.RedisStockRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*

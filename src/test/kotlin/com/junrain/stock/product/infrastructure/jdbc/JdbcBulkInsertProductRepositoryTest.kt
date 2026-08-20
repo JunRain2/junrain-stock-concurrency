@@ -1,13 +1,13 @@
-package com.junrain.stock.product.infrastructure.jdbc
+package com.junrain.stock.infra.productstructure.jdbc
 
-import com.junrain.stock.common.domain.Money
-import com.junrain.stock.member.domain.Member
-import com.junrain.stock.member.domain.MemberRepository
-import com.junrain.stock.member.domain.MemberType
-import com.junrain.stock.product.domain.Product
-import com.junrain.stock.product.domain.vo.ProductCode
-import com.junrain.stock.product.infra.mysql.JdbcProductRepository
-import com.junrain.stock.product.infra.mysql.JpaProductRepository
+import com.junrain.stock.domain.common.Money
+import com.junrain.stock.domain.member.Member
+import com.junrain.stock.domain.member.MemberRepository
+import com.junrain.stock.domain.member.MemberType
+import com.junrain.stock.domain.product.Product
+import com.junrain.stock.domain.product.vo.ProductCode
+import com.junrain.stock.infra.product.mysql.JdbcProductRepository
+import com.junrain.stock.infra.product.mysql.JpaProductRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach

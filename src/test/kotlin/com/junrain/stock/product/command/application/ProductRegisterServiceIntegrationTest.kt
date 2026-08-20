@@ -1,9 +1,9 @@
-package com.junrain.stock.product.application
+package com.junrain.stock.application.product
 
-import com.junrain.stock.member.domain.Member
-import com.junrain.stock.member.domain.MemberRepository
-import com.junrain.stock.member.domain.MemberType
-import com.junrain.stock.product.application.command.ProductRegisterDto
+import com.junrain.stock.domain.member.Member
+import com.junrain.stock.domain.member.MemberRepository
+import com.junrain.stock.domain.member.MemberType
+import com.junrain.stock.application.product.command.ProductRegisterDto
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals

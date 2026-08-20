@@ -1,9 +1,9 @@
-package com.junrain.stock.product.application
+package com.junrain.stock.application.product
 
-import com.junrain.stock.common.domain.Money
-import com.junrain.stock.product.application.query.ProductPageQuery
-import com.junrain.stock.product.application.query.ProductPageResult
-import com.junrain.stock.product.application.query.ProductSorter
+import com.junrain.stock.domain.common.Money
+import com.junrain.stock.application.product.query.ProductPageQuery
+import com.junrain.stock.application.product.query.ProductPageResult
+import com.junrain.stock.application.product.query.ProductSorter
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
