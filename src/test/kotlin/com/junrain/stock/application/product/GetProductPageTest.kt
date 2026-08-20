@@ -20,13 +20,13 @@ import java.time.LocalDateTime
 @MockitoSettings(strictness = Strictness.LENIENT)
 class GetProductPageTest {
     @Mock
-    private lateinit var productQueryRepository: ProductQueryRepository
+    private lateinit var productReader: ProductReader
 
     private lateinit var getProductPage: GetProductPage
 
     @BeforeEach
     fun setUp() {
-        getProductPage = GetProductPage(productQueryRepository)
+        getProductPage = GetProductPage(productReader)
     }
 
     @Test
@@ -47,7 +47,7 @@ class GetProductPageTest {
 
         val products = createProductPageResults(10)
         whenever(
-            productQueryRepository.findProductPage(
+            productReader.findProductPage(
                 ownerId = null,
                 size = 10,
                 productName = "Product",
@@ -83,7 +83,7 @@ class GetProductPageTest {
 
         // size보다 1개 많은 데이터 반환 (다음 페이지 존재)
         val products = createProductPageResults(11)
-        whenever(productQueryRepository.findProductPage(anyOrNull(), any(), any(), any()))
+        whenever(productReader.findProductPage(anyOrNull(), any(), any(), any()))
             .thenReturn(products)
 
         // when
@@ -113,7 +113,7 @@ class GetProductPageTest {
             )
 
         val products = createProductPageResults(5, ownerId)
-        whenever(productQueryRepository.findProductPage(anyOrNull(), any(), any(), any()))
+        whenever(productReader.findProductPage(anyOrNull(), any(), any(), any()))
             .thenReturn(products)
 
         // when
@@ -142,7 +142,7 @@ class GetProductPageTest {
             )
 
         val products = createProductPageResults(10)
-        whenever(productQueryRepository.findProductPage(anyOrNull(), any(), any(), any()))
+        whenever(productReader.findProductPage(anyOrNull(), any(), any(), any()))
             .thenReturn(products)
 
         // when
@@ -171,7 +171,7 @@ class GetProductPageTest {
             )
 
         val products = createProductPageResults(10)
-        whenever(productQueryRepository.findProductPage(anyOrNull(), any(), any(), any()))
+        whenever(productReader.findProductPage(anyOrNull(), any(), any(), any()))
             .thenReturn(products)
 
         // when
@@ -202,7 +202,7 @@ class GetProductPageTest {
             )
 
         val products = createProductPageResults(10, startId = 11L)
-        whenever(productQueryRepository.findProductPage(anyOrNull(), any(), any(), any()))
+        whenever(productReader.findProductPage(anyOrNull(), any(), any(), any()))
             .thenReturn(products)
 
         // when
@@ -230,7 +230,7 @@ class GetProductPageTest {
             )
 
         val products = createProductPageResults(5)
-        whenever(productQueryRepository.findProductPage(anyOrNull(), any(), any(), any()))
+        whenever(productReader.findProductPage(anyOrNull(), any(), any(), any()))
             .thenReturn(products)
 
         // when
@@ -259,7 +259,7 @@ class GetProductPageTest {
             )
 
         val products = createProductPageResults(requestSize)
-        whenever(productQueryRepository.findProductPage(anyOrNull(), any(), any(), any()))
+        whenever(productReader.findProductPage(anyOrNull(), any(), any(), any()))
             .thenReturn(products)
 
         // when
@@ -287,7 +287,7 @@ class GetProductPageTest {
             )
 
         // Repository에서 빈 리스트 반환
-        whenever(productQueryRepository.findProductPage(anyOrNull(), any(), any(), any()))
+        whenever(productReader.findProductPage(anyOrNull(), any(), any(), any()))
             .thenReturn(emptyList())
 
         // when
@@ -318,7 +318,7 @@ class GetProductPageTest {
             )
 
         val products = createProductPageResults(10, startId = 6L, startPrice = 6000)
-        whenever(productQueryRepository.findProductPage(anyOrNull(), any(), any(), any()))
+        whenever(productReader.findProductPage(anyOrNull(), any(), any(), any()))
             .thenReturn(products)
 
         // when
@@ -349,7 +349,7 @@ class GetProductPageTest {
             )
 
         val products = createProductPageResults(10, startId = 6L, startPrice = 14000)
-        whenever(productQueryRepository.findProductPage(anyOrNull(), any(), any(), any()))
+        whenever(productReader.findProductPage(anyOrNull(), any(), any(), any()))
             .thenReturn(products)
 
         // when

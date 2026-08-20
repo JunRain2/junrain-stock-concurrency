@@ -15,11 +15,11 @@ import java.time.LocalDateTime
  */
 @Service
 class GetProductPage(
-    private val productQueryRepository: ProductQueryRepository,
+    private val productReader: ProductReader,
 ) {
     operator fun invoke(query: Query): CursorPageResponse<Result> {
         val products =
-            productQueryRepository.findProductPage(
+            productReader.findProductPage(
                 ownerId = query.ownerId,
                 size = query.size,
                 productName = query.productName,

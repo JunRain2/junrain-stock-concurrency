@@ -1,7 +1,7 @@
 package com.junrain.stock.infra.product.querydsl
 
 import com.junrain.stock.domain.member.QMember
-import com.junrain.stock.application.product.ProductQueryRepository
+import com.junrain.stock.application.product.ProductReader
 import com.junrain.stock.application.product.GetProductDetail
 import com.junrain.stock.application.product.GetProductPage
 import com.junrain.stock.application.product.QGetProductDetail_Result
@@ -15,9 +15,9 @@ import com.querydsl.jpa.impl.JPAQueryFactory
 import org.springframework.stereotype.Repository
 
 @Repository
-class QueryDslProductQueryRepositoryImpl(
+class QueryDslProductReader(
     private val jpaQueryFactory: JPAQueryFactory,
-) : ProductQueryRepository {
+) : ProductReader {
     companion object {
         private const val HAS_NEXT_CHECK_SIZE = 1L
     }

@@ -7,9 +7,9 @@ import java.math.BigDecimal
 
 @Service
 class GetProductDetail(
-    private val productQueryRepository: ProductQueryRepository,
+    private val productReader: ProductReader,
 ) {
-    operator fun invoke(productId: Long): Result = productQueryRepository.findById(productId) ?: throw ProductNotFoundException()
+    operator fun invoke(productId: Long): Result = productReader.findById(productId) ?: throw ProductNotFoundException()
 
     data class Result
         @QueryProjection

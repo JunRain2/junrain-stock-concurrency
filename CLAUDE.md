@@ -18,7 +18,7 @@ src/main/kotlin/com/junrain/stock/
 ├── application/                        # 유스케이스
 │   ├── common/                         # CursorPageResponse
 │   ├── member/                         # VerifyMemberIsSeller
-│   └── product/                        # RegisterProducts, GetProductDetail, GetProductPage, ProductQueryRepository(조회 포트)
+│   └── product/                        # RegisterProducts, GetProductDetail, GetProductPage, ProductReader(조회 포트)
 │       └── query/                      # ProductSorter
 ├── domain/                             # 순수 비즈니스 로직
 │   ├── common/                         # BaseEntity, BaseException, ErrorCode, Money, LockRepository
@@ -31,7 +31,7 @@ src/main/kotlin/com/junrain/stock/
     └── product/                        # ProductRepositoryImpl, ProductStockServiceImpl, OwnerValidationServiceImpl
         ├── mysql/                      # JdbcProductRepository, JpaProductRepository
         ├── redis/                      # RedisStockRepository
-        ├── querydsl/                   # QueryDslProductQueryRepositoryImpl, QueryDslProductSorter
+        ├── querydsl/                   # QueryDslProductReader, QueryDslProductSorter
         └── batch/                      # StockConsistencyBatchJob, StockConsistencyBatchScheduler
 ```
 
@@ -49,7 +49,13 @@ src/main/kotlin/com/junrain/stock/
 - 유스케이스 1개 = 클래스 1개, 진입점은 `operator fun invoke`
 - 네이밍은 동사+명사 (`RegisterProducts`, `GetProductPage`, `VerifyMemberIsSeller`)
 - Command / Query / Result DTO는 해당 유스케이스 클래스 안에 중첩 선언
-- 조회 포트(`ProductQueryRepository`)는 리드모델(`GetProductDetail.Result` 등)을 그대로 반환하므로 `application`에 두고, 구현은 `infra/product/querydsl`에 둔다
+- 포트는 계약을 소유한 계층에 둔다. 시그니처에 등장하는 타입보다 아래 계층으로는 내려갈 수 없다
+  - 조회 포트 `ProductReader`는 리드모델(`GetProductDetail.Result` 등)을 반환하므로 `application`, 구현은 `infra/product/querydsl`
+  - `Repository`라는 이름은 애그리거트 루트를 다루는 포트에만 쓴다 (`ProductRepository`). 리드모델을 반환하는 조회 포트는 `Reader`
+- Entity는 계층 경계를 넘지 않는다
+  - `domain` 포트가 Entity를 주고받는 것은 정상 (`ProductRepository.saveAll(List<Product>)`)
+  - 조회 포트는 Entity를 반환하지 않는다 — 불변식 우회, 불필요한 엔티티 그래프 로딩 방지
+  - `application`이 `ui`로 Entity를 노출하지 않는다
 
 ## 코딩 컨벤션
 - **네이밍**: 클래스 PascalCase, 변수/함수 camelCase, 패키지 lowercase.dotted
