@@ -46,7 +46,7 @@ mysql_exec < "${SEED_SQL}" 2>/dev/null
 PRODUCT_COUNT=$(mysql_exec -N -B -e "SELECT COUNT(*) FROM products;" 2>/dev/null)
 MIN_STOCK=$(mysql_exec -N -B -e "SELECT MIN(stock) FROM products;" 2>/dev/null)
 
-if [ "${PRODUCT_COUNT}" != "100" ] || [ "${MIN_STOCK}" != "100000" ]; then
+if [ "${PRODUCT_COUNT}" != "100" ] || [ "${MIN_STOCK}" != "500000" ]; then
     echo -e "${RED}✗ 시드 검증 실패: 상품 ${PRODUCT_COUNT}개 / 최소 재고 ${MIN_STOCK}${NC}"
     exit 1
 fi

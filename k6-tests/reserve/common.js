@@ -16,7 +16,6 @@ export const RESERVE_URL = `${BASE_URL}/api/v1/products/reserve`;
 // 이 서비스의 SLO. threshold는 SLO와 같아야 통과/실패가 신호가 된다.
 const SLO_P95_MS = 200;
 
-const WARMUP_RATE = 50;
 const WARMUP_SEC = 60;
 const STEP_SEC = 40;
 const GAP_SEC = 15;
@@ -37,15 +36,21 @@ export const PARAMS = {
  * 워밍업은 threshold를 걸지 않는다 = 결과를 버린다는 뜻.
  */
 export function buildOptions(rates) {
+  // 워밍업은 사다리 최고 rate로 돈다.
+  // 낮은 rate로 데우면 커넥션이 그만큼만 열린 채 끝나고, 첫 측정 구간이 나머지 연결을
+  // 한꺼번에 여는 비용을 혼자 떠안는다. 그 구간만 꼬리가 두꺼워져 부하와 무관하게 실패한다.
+  const warmupRate = Math.max(...rates);
+
   const scenarios = {
     warmup: {
       executor: 'constant-arrival-rate',
-      rate: WARMUP_RATE,
+      rate: warmupRate,
       timeUnit: '1s',
       duration: `${WARMUP_SEC}s`,
-      preAllocatedVUs: 50,
-      maxVUs: 200,
+      preAllocatedVUs: Math.min(warmupRate, 500),
+      maxVUs: Math.min(warmupRate * 3, 1500),
       startTime: '0s',
+      // threshold를 걸지 않는다 = 결과에서 제외한다.
       tags: { rate: 'warmup' },
     },
   };
