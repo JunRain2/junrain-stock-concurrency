@@ -71,12 +71,16 @@ def load(path):
     dropped = int(metrics.get("dropped_iterations", {}).get("values", {}).get("count", 0))
     failed_rate = metrics.get("http_req_failed", {}).get("values", {}).get("rate", 0.0)
 
+    incomplete_steps = [s for s in steps if not s["complete"]]
+
     warns = []
-    if dropped > 0:
-        warns.append(f"dropped_iterations={dropped} — k6가 부하를 못 냈다. 이 실행은 무효")
+    # dropped_iterations 는 워밍업까지 포함한 전역 카운터다. 측정 구간이 모두 완결이면
+    # 버려진 것은 워밍업 몫이고, 워밍업은 어차피 집계에서 제외한다.
+    if dropped > 0 and incomplete_steps:
+        warns.append(f"dropped_iterations={dropped} — k6가 부하를 못 냈다. 아래 구간을 다시 잰다")
     if failed_rate > 0.01:
         warns.append(f"http_req_failed={failed_rate * 100:.2f}% — 5xx/타임아웃 혼입. 지연이 좋아 보인다")
-    incomplete = [s["rate"] for s in steps if not s["complete"]]
+    incomplete = [s["rate"] for s in incomplete_steps]
     if incomplete:
         warns.append(
             f"표본 부족 구간 {incomplete} — 목표 유입량을 채우지 못했다. 그 구간은 서버가 아니라 "
@@ -87,8 +91,22 @@ def load(path):
     if steps and not any(s["pass"] for s in steps):
         warns.append("전 구간 실패 — 처리 한계가 최저 단계보다 아래에 있다. 도착률을 내리고 다시 측정한다")
 
+    status_counts = {}
+    for status in (200, 400, 409):
+        v = metrics.get(f"http_req_duration{{status:{status}}}", {}).get("values")
+        if v:
+            status_counts[status] = int(v.get("count", 0))
+
+    total_status = sum(status_counts.values())
+    if total_status and status_counts.get(409, 0) / total_status > 0.01:
+        warns.append(
+            f"409 응답 {status_counts[409]:,}건 ({status_counts[409] / total_status * 100:.1f}%) — "
+            f"락 획득 실패는 빠르게 끝나므로 느린 요청이 빠져나가 p95가 실제보다 좋아 보인다"
+        )
+
     return {
         "steps": steps,
+        "status": status_counts,
         "limit": max(passed) if passed else None,
         "warns": warns,
         "mtime": datetime.fromtimestamp(os.path.getmtime(path)).strftime("%Y-%m-%d %H:%M"),
@@ -259,6 +277,28 @@ def main():
     else:
         shared_html = ""
 
+    status_html = ""
+    srows = []
+    for key, label, _, _ in SERIES:
+        d = loaded.get(key)
+        if not d or not d.get("status"):
+            continue
+        total = sum(d["status"].values()) or 1
+        cells = "".join(
+            f"<td class='num'>{d['status'].get(st, 0):,}<br><span class='muted' style='font-size:11px'>"
+            f"{d['status'].get(st, 0) / total * 100:.1f}%</span></td>"
+            for st in (200, 400, 409)
+        )
+        srows.append(f"<tr><td>{key} · {label}</td>{cells}</tr>")
+    if srows:
+        status_html = (
+            "<h2>응답 상태</h2><table><thead><tr><th></th><th class='num'>200</th>"
+            "<th class='num'>400 재고부족</th><th class='num'>409 락 실패</th></tr></thead>"
+            f"<tbody>{''.join(srows)}</tbody></table>"
+            "<p class='muted' style='font-size:13px'>워밍업 포함 전체 집계. 400과 409는 정상 응답이라 "
+            "실패율에서 제외되지만, 이 경로는 정상 경로보다 빨리 끝나므로 비중이 커지면 p95가 좋아 보인다.</p>"
+        )
+
     warn_html = ""
     for key, _, _, _ in SERIES:
         d = loaded.get(key)
@@ -323,6 +363,8 @@ def main():
   <div class="cards">{"".join(cards)}</div>
 
   {shared_html}
+
+  {status_html}
 
   <h2>도착률 대비 p95</h2>
   <div class="chart-box">{svg_chart(loaded)}</div>

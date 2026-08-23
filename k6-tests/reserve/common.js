@@ -58,6 +58,15 @@ export function buildOptions(rates) {
   // setResponseCallback 덕분에 5xx와 타임아웃만 실패로 잡힌다.
   const thresholds = { http_req_failed: ['rate<0.01'] };
 
+  // 상태코드별 건수를 요약에 남긴다. 락 획득 실패(409)는 빠르게 끝나므로,
+  // 비중이 커지면 느린 요청이 실패로 빠지면서 p95가 실제보다 좋아 보인다.
+  // status 는 k6 기본 시스템 태그라 threshold를 거는 것만으로 서브메트릭이 생성된다.
+  // 건수만 필요하므로 조건은 항상 참인 것을 쓴다. Trend 는 threshold 집계로 count 를
+  // 지원하지 않으므로(avg/min/max/med/p 만) max 로 건다. 건수는 summaryTrendStats 가 남긴다.
+  for (const status of [200, 400, 409]) {
+    thresholds[`http_req_duration{status:${status}}`] = ['max>=0'];
+  }
+
   let startAt = WARMUP_SEC + GAP_SEC;
   for (const rate of rates) {
     scenarios[`rate_${rate}`] = {
