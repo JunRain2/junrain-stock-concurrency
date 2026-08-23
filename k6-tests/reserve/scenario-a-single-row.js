@@ -8,7 +8,7 @@
 import http from 'k6/http';
 import { buildOptions, report, RESERVE_URL, PARAMS } from './common.js';
 
-const RATES = [300, 600, 800];
+const RATES = [500, 600, 700];
 
 export const options = buildOptions(RATES);
 

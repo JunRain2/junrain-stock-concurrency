@@ -10,18 +10,19 @@
 import http from 'k6/http';
 import { buildOptions, report, RESERVE_URL, PARAMS } from './common.js';
 
-const RATES = [300, 600, 800, 1000];
+const RATES = [500, 600, 700, 1000];
 const PRODUCT_COUNT = 100;
 
 export const options = buildOptions(RATES);
 
-export default function () {
-  const productId = Math.floor(Math.random() * PRODUCT_COUNT) + 1;
-  const payload = JSON.stringify({
-    items: [{ productId: productId, quantity: 1 }],
-  });
+// payload를 미리 만들어 둔다. 이터레이션마다 JSON.stringify를 돌면 그만큼이
+// 부하 생성기의 CPU 비용이 되고, 초당 수백 회에서는 도착률 유지에 영향을 준다.
+const PAYLOADS = Array.from({ length: PRODUCT_COUNT }, (_, i) =>
+  JSON.stringify({ items: [{ productId: i + 1, quantity: 1 }] }),
+);
 
-  http.post(RESERVE_URL, payload, PARAMS);
+export default function () {
+  http.post(RESERVE_URL, PAYLOADS[Math.floor(Math.random() * PRODUCT_COUNT)], PARAMS);
 }
 
 export function handleSummary(data) {
