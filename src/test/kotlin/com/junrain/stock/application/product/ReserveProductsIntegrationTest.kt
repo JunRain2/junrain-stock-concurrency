@@ -2,7 +2,9 @@ package com.junrain.stock.application.product
 
 import com.junrain.stock.application.product.ReserveProducts.Command
 import com.junrain.stock.application.product.ReserveProducts.Command.Change
+import com.junrain.stock.config.RedisTestContainersConfig.Companion.redisProxy
 import com.junrain.stock.config.StockProbe
+import com.junrain.stock.config.awaitRecovered
 import com.junrain.stock.domain.common.Money
 import com.junrain.stock.domain.member.Member
 import com.junrain.stock.domain.member.MemberRepository
@@ -10,18 +12,26 @@ import com.junrain.stock.domain.member.MemberType
 import com.junrain.stock.domain.product.Product
 import com.junrain.stock.domain.product.ProductRepository
 import com.junrain.stock.domain.product.exception.StockUnavailableException
+import com.junrain.stock.domain.product.exception.StockUnstableException
 import com.junrain.stock.domain.product.vo.ProductCode
 import com.junrain.stock.domain.reservation.ReservationRepository
+import com.junrain.stock.domain.reservation.ReservationStatus
 import com.junrain.stock.infra.product.mysql.JpaProductRepository
+import eu.rekawek.toxiproxy.model.ToxicDirection
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
+import io.kotest.matchers.longs.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.redisson.api.RedissonClient
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import java.time.LocalDateTime
 
 @SpringBootTest
 class ReserveProductsIntegrationTest {
@@ -42,6 +52,9 @@ class ReserveProductsIntegrationTest {
 
     @Autowired
     private lateinit var memberRepository: MemberRepository
+
+    @Autowired
+    private lateinit var redissonClient: RedissonClient
 
     private var productId: Long = 0
     private var sellerId: Long = 0
@@ -84,8 +97,17 @@ class ReserveProductsIntegrationTest {
 
         // then
         currentStock() shouldBe initialStock - RESERVE_QUANTITY
-        withClue("발급된 trxId로 조회되어야 합니다") {
-            reservationRepository.findByTrxId(result.trxId).shouldNotBeNull()
+        val saved =
+            withClue("발급된 trxId로 조회되어야 합니다") {
+                reservationRepository.findByTrxId(result.trxId).shouldNotBeNull()
+            }
+
+        withClue("차감이 확정됐으므로 PENDING에 머물러 있으면 안 됩니다") {
+            saved.status shouldBe ReservationStatus.HELD
+        }
+        saved.expireAt shouldBeAfter LocalDateTime.now()
+        withClue("보상 근거가 될 완료 마커가 남아야 합니다") {
+            markerSize(result.trxId) shouldBeGreaterThan 0
         }
     }
 
@@ -131,7 +153,7 @@ class ReserveProductsIntegrationTest {
     }
 
     @Test
-    fun `여러 상품 중 하나라도 실패하면 재고와 Reservation이 전부 롤백된다`() {
+    fun `여러 상품 중 하나라도 실패하면 재고가 그대로고 Reservation도 남지 않는다`() {
         // given
         val otherId = saveProduct("RESERVE003")
 
@@ -140,7 +162,7 @@ class ReserveProductsIntegrationTest {
             reserveProducts(Command(listOf(Change(productId, RESERVE_QUANTITY), Change(otherId, initialStock + 1))))
         }
 
-        withClue("성공했던 상품도 롤백되어야 합니다") {
+        withClue("Lua가 전부 검사한 뒤에 차감하므로 부분 차감이 없어야 합니다") {
             currentStock() shouldBe initialStock
         }
         stockOf(otherId) shouldBe initialStock
@@ -172,6 +194,39 @@ class ReserveProductsIntegrationTest {
             currentStock() shouldBe initialStock
         }
     }
+
+    /**
+     * 응답을 못 받은 차감은 판정 대상이라 예약을 지우면 안 된다. 지우는 순간 스케줄러가 확인할
+     * 진입점이 사라져, 실제로 적용됐던 차감을 영영 놓친다.
+     */
+    @Nested
+    @Tag("fault")
+    inner class NetworkFault {
+        @Test
+        fun `Redis 응답이 끊기면 재시도 가능 예외를 던지고 PENDING을 남긴다`() {
+            val toxic = redisProxy.toxics().timeout("timeout", ToxicDirection.DOWNSTREAM, 0)
+            val trxId =
+                try {
+                    shouldThrow<StockUnstableException> {
+                        reserveProducts(Command(listOf(Change(productId, RESERVE_QUANTITY))))
+                    }
+
+                    reservationRepository.findAll().single().trxId
+                } finally {
+                    toxic.remove()
+                    redissonClient.awaitRecovered()
+                }
+
+            val left = reservationRepository.findByTrxId(trxId).shouldNotBeNull()
+            withClue("모호한 차감은 지우지 않고 PENDING으로 남겨야 합니다") {
+                left.status shouldBe ReservationStatus.PENDING
+            }
+        }
+    }
+
+    private infix fun LocalDateTime.shouldBeAfter(other: LocalDateTime) = withClue("$this 는 $other 이후여야 합니다") { isAfter(other) shouldBe true }
+
+    private fun markerSize(trxId: String): Long = redissonClient.getMap<String, String>("stock_op:$trxId").size.toLong()
 
     companion object {
         private const val RESERVE_QUANTITY = 10L
